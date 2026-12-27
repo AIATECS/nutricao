@@ -50,6 +50,12 @@ export function suplDaRef(a, r) { (r.itens || []).filter(i => i.sp).forEach(i =>
 export function mudaRef(d, id, f) { return mudaDia(d, a => { const r = a.refs.find(x => x.id === id); if (!r) return; delete r.auto; f(r, a); r.upd = r.auto ? 1 : Date.now(); if (d < hoje()) Object.assign(r, conta(d, a, r)); suplDaRef(a, r); }); }
 
 export function marca(d, id, st, itens) { return mudaRef(d, id, r => { r.st = st; if (itens) r.itens = itens; if (st === 'ok' && !itens && r.plano) r.itens = copiaItens(r.plano); if (st === 'pend' && r.plano) r.itens = copiaItens(r.plano); if (st !== 'pend') r.feita = hhmm(); if (st === 'ok' || st === 'parc' || st === 'subst') registraUso(r.itens); }); }
+// outra opção no lugar da refeição: se ela já passou, vale como o que foi comido; se ainda vem, entra na hora dela
+export function usaOpcao(d, id, op, comi) { return mudaRef(d, id, r => { const foi = comi || consumida(r) || d < hoje(); r.itens = copiaItens(op.itens); r.op = { n: op.nome, ch: chaveItens(r.itens) }; r.mexida = true; r.st = foi ? 'subst' : 'pend'; if (foi) r.feita = hhmm(); }); }
+export function voltaPlano(d, id) { return mudaRef(d, id, r => { r.st = consumida(r) || d < hoje() ? 'ok' : 'pend'; r.itens = copiaItens(r.plano || r.itens); delete r.op; delete r.mexida; }); }
+export const chaveItens = l => (l || []).filter(i => i.g > 0).map(i => (i.ref || semAc(i.n)) + Math.round(i.g)).sort().join('|');
+// nome do prato, enquanto ninguém mudar os alimentos dele
+export const nomeOpcao = r => r.op && r.op.n && r.op.ch === chaveItens(r.itens) ? r.op.n : null;
 export function novaRef(d, nome, hora, itens, extra = {}) { const r = { id: uid(), nome, hora: hora || hhmm(), st: 'ok', itens, upd: Date.now(), ...extra }; mudaDia(d, a => { a.refs.push(r); }); registraUso(itens); return r; }
 export function apagaRef(d, id) { return mudaDia(d, a => { const r = a.refs.find(x => x.id === id); a.refs = a.refs.filter(x => x.id !== id); a.fora = [...(a.fora || []), id]; if (r && r.dePlano) a.semPlano = [...(a.semPlano || []), r.dePlano]; }); }
 export function bebe(d, ml) { return mudaDia(d, a => { a.agua.push({ id: uid(), t: Date.now(), ml }); }); }

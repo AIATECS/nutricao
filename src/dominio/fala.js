@@ -26,7 +26,7 @@ const TAMANHO = new Set(['cheio', 'cheia', 'raso', 'rasa', 'grande', 'pequeno', 
 const COMO = new Set(['grelhado', 'assado', 'frito', 'cozido', 'refogado', 'mexido', 'light', 'integral', 'desnatado', 'semidesnatado', 'zero', 'diet', 'quente', 'gelado', 'caseiro', 'caseira', 'natural', 'fresco', 'fresca', 'puro', 'pura', 'preto', 'preta', 'branco', 'branca', 'ralado', 'picado', 'desfiado', 'moido', 'recheado', 'temperado', 'simples', 'congelado', 'empanado', 'milanesa', 'vegano', 'vegana', 'cremoso', 'cremosa', 'especial', 'misto', 'mista', 'completo', 'completa', 'artesanal']);
 const NAO = new Set(['nao', 'nem', 'sem', 'menos', 'exceto', 'pulei', 'pulamos', 'esqueci', 'esquecemos', 'deixei', 'deixamos', 'faltou', 'tirei', 'cortei', 'faltei']);
 const VERBO = new Set('comi comemos comer comeu comendo como tomei tomamos tomar tomou tomando bebi bebemos beber bebeu bebendo belisquei beliscamos beliscar experimentei provei pedi pedimos pedir fiz fizemos usei usamos coloquei colocamos colocar botei passei pus teve tinha tive tivemos acrescentei acrescentamos adicionei incluí inclui aumentei diminui reduzi troquei trocamos trocar substitui substituimos repeti repetimos exagerei exageramos devorei ataquei preparei comprei compramos ganhei dividi dividimos rolou pediu pediram fez fizeram colocou usou trouxe trouxeram peguei pegamos levei levamos assei assamos esquentei cozinhei cozinhamos preparou mudou mudei mudamos substituir fiquei ficamos ficou'.split(' '));
-const VAZIA = new Set('eu nos gente hoje agora ja aqui la ali dai ai entao tipo assim ne bom olha oi ola depois antes que quando porque pq pra para pro por foi era sao foram e acho acabei acabou acabamos resolvi resolvemos decidi consegui conseguimos deu quis queria estava tava estou to fui fomos vou vamos ia iria dia vez vezes lugar inves mesmo mesma coisa coisas so somente apenas tambem ate bem muito muita muitos muitas pouco pouca pouquinho quase resto tudo todo toda todos inteiro inteira normal normalmente igual sempre plano dieta cardapio refeicao comida hora horas manha tarde noite cedo casa trabalho minha meu nossa nosso dele dela ele ela rodrigo juliana ju mor amor extra alem mais uns umas uma um aquele aquela esse essa este esta isso nada lado sobremesa almoco jantar lanche ser ter vai tem ou se me mal ruim doente fome jejum aniversario festa natal reveillon churras agua devo posso pode qual como cade gostoso gostosa delicioso deliciosa'.split(' '));
+const VAZIA = new Set('eu nos gente hoje agora ja aqui la ali dai ai entao tipo assim ne bom olha oi ola depois antes que quando porque pq pra para pro por foi era sao foram e acho acabei acabou acabamos resolvi resolvemos decidi consegui conseguimos deu quis queria estava tava estou to fui fomos vou vamos ia iria dia vez vezes lugar inves mesmo mesma coisa coisas opcao alternativa so somente apenas tambem ate bem muito muita muitos muitas pouco pouca pouquinho quase resto tudo todo toda todos inteiro inteira normal normalmente igual sempre plano dieta cardapio refeicao comida hora horas manha tarde noite cedo casa trabalho minha meu nossa nosso dele dela ele ela rodrigo juliana ju mor amor extra alem mais uns umas uma um aquele aquela esse essa este esta isso nada lado sobremesa almoco jantar lanche ser ter vai tem ou se me mal ruim doente fome jejum aniversario festa natal reveillon churras agua devo posso pode qual como cade gostoso gostosa delicioso deliciosa'.split(' '));
 const LOCAL = '(?:restaurante|shopping|festa|aniversario|churrascaria|pizzaria|padaria|lanchonete|hamburgueria|bar|boteco|hotel|trabalho|escritorio|servico|mcdonalds|mac donalds|mc donalds|mc|burger king|bk|outback|habibs|subway|praia|clube|rua|cinema|aeroporto|estrada|viagem|rodizio|quilo|kilo|buffet|ifood|delivery|loja|academia|faculdade|escola)';
 
 const TOK = /(\d+:\d+|\d+(?:\.\d+)?|[\p{L}\d]+)|([,;.!?\n])/gu;
@@ -161,6 +161,11 @@ function acheMencoes(l, refs) {
   return o.sort((a, b) => a.i - b.i);
 }
 
+// refeição citada em uma pergunta: "opções para o jantar"
+const SOLTA = [['cafe', 'cafe'], ['almoco', 'almoc(?:o|ar)'], ['lanche', 'lanch(?:e|ar)'], ['jantar', 'jantar|janta'], ['pre', 'treino|treinar|academia'], ['vit', 'vitamina|ceia|dormir']];
+const citada = (l, refs) => { const m = acheMencoes(l, refs).find(x => x.ref || x.k), k = m ? null : SOLTA.find(([, re]) => tem(l, re)); return m ? m.ref || refDe(m.k, refs) : k ? refDe(k[0], refs) : null; };
+export const refCitada = (texto, d = hoje()) => citada(palavras(texto), dia(d).refs);
+
 /* ---------- frases ---------- */
 const VOLTA = new Set('nao nem eu nos gente no na o a os as do da ao so ja e hoje tambem pulei pulamos esqueci esquecemos de deixei deixamos tomar comer tomei fiz faltou quando'.split(' '));
 // separa a fala em pedaços, cada um com no máximo uma refeição citada
@@ -173,10 +178,16 @@ function pedacos(l, ms) {
 }
 const conteudo = l => l.some(t => t.n !== '|' && !VOLTA.has(t.n) && !VAZIA.has(t.n) && !LIGA.has(t.n) && !NAO.has(t.n) && !VERBO.has(t.n));
 
+// pedido de sugestão, e não de registro: "me dá outra opção pro jantar", "o que posso comer no almoço?"
+const COMEU = '(?:comi|comemos|tomei|tomamos|jantei|jantamos|almocei|almocamos|lanchei|bebi|fiz|fizemos|escolhi|escolhemos|usei|peguei)';
+function pedeOpcoes(l, { d = hoje(), ref = null } = {}) {
+  if (tem(l, COMEU) || !(tem(l, 'opcao|opcoes|sugestao|sugestoes|sugere|sugira|sugerir|ideias?') || tem(l, '(?:o )?que (?:mais |eu |a gente |mais eu )?(?:posso|podemos|pode|da|daria|da para|da pra) (?:para |pra )?(?:comer|jantar|almocar|lanchar|tomar|fazer)') || (tem(l, '(?:quero|queria|queremos|vamos|vou|da para|da pra) (?:variar|mudar|trocar)') && !tem(l, 'por|pel[oa]s?')))) return null;
+  if (tem(l, 'amanha(?! cedo)') && !tem(l, 'de amanha')) d = soma(hoje(), 1); const r = citada(l, dia(d).refs); return [{ id: uid(), d, tipo: 'opcoes', ref: r ? r.id : ref }];
+}
 const DATA = { hoje: 0, ontem: -1, anteontem: -2 };
 // devolve [{ d, tipo, ... }]. "ontem jantei pizza e hoje não almocei": cada parte vale para o seu dia
 export function entende(texto, op = {}) {
-  const l = palavras(texto), partes = []; let ini = 0, at = null; l.forEach((t, k) => { const v = DATA[t.n]; if (v === undefined) return; if (at != null && v !== at) { const c = ['e', 'mas'].includes((l[k - 1] || {}).n) ? k - 1 : k; partes.push(l.slice(ini, c)); ini = c; } at = v; }); partes.push(l.slice(ini));
+  const l = palavras(texto), partes = [], ped = pedeOpcoes(l, op); if (ped) return ped; let ini = 0, at = null; l.forEach((t, k) => { const v = DATA[t.n]; if (v === undefined) return; if (at != null && v !== at) { const c = ['e', 'mas'].includes((l[k - 1] || {}).n) ? k - 1 : k; partes.push(l.slice(ini, c)); ini = c; } at = v; }); partes.push(l.slice(ini));
   return partes.flatMap(p => umDia(p, op));
 }
 function umDia(l, { d = hoje(), ref = null, agora = hhmm() } = {}) {
@@ -206,7 +217,11 @@ const pesoK = l => somaItens(l).k;
 const perto = (l, h) => l.slice().sort((a, b) => { const f = r => { const d = minutos(h) - minutos(r.hora); return d >= 0 ? d : 400 - d; }; return f(a) - f(b); });
 // alternativas que já existem no plano ("com cuscuz")
 const alts = r => { const p = (r.dePlano && todos('planos').flatMap(q => q.refeicoes || []).find(m => m.id === r.dePlano)) || null; return (p && p.alts) || []; };
-function opcaoInteira(r, P) { if (P.some(c => c.desc || c.q != null || c.pouco)) return null; const no = (l, c) => l.some(i => ehPlano(i, c.p)); return alts(r).find(a => P.every(c => no(a.itens, c)) && P.some(c => !no(r.itens, c))) || null; }
+function opcaoInteira(r, P) {
+  if (P.some(c => c.desc || c.q != null || c.pouco)) return null; const no = (l, c) => l.some(i => ehPlano(i, c.p)), nova = P.some(c => !no(r.itens, c)); if (!nova) return null;
+  // pelos alimentos ou pelo nome do prato guardado: "no café comi crepioca"
+  const nome = a => { const n = raizes(a.nome); return P.every(c => contem(n, c.p)) && P.some(c => c.p[0] === n[0]); }; return alts(r).find(a => P.every(c => no(a.itens, c))) || alts(r).find(nome) || null;
+}
 // papel do alimento no prato. Quem fala "no almoço comi batata" quase sempre trocou o arroz: o resto continua igual
 const PAPEL = { prot: 'prot', embutido: 'prot', whey: 'prot', acomp: 'acomp', pao: 'acomp', matinal: 'acomp', legum: 'acomp', fruta: 'fruta', lacteo: 'leite', queijo: 'queijo', verdura: 'verde', bebida: 'bebida' };
 const papel = i => { const f = i.ref && alimento(i.ref); return (f && PAPEL[f.gt]) || null; };

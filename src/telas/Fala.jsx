@@ -8,6 +8,7 @@ import { somaItens } from '../dominio/item.js';
 import { hoje, fmt, lista, relativo, cap } from '../lib/util.js';
 import { FolhaQtd, qtdTxt } from './Alimento.jsx';
 import { Escolher } from './Escolher.jsx';
+import { FolhaOpcoes } from './Opcoes.jsx';
 
 const SR = typeof window === 'undefined' ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null;
 export const temVoz = !!SR;
@@ -49,10 +50,10 @@ const pronta = l => l.filter(a => a.tipo !== 'vazio' && a.tipo !== 'certo').map(
 const FORA = / fora$|^Ceia/;
 const supoe = a => a.desc ? { ...a, desc: a.desc.map(x => ({ ...x, k: x.k || (FORA.test(x.nome) ? 700 : 350) })) } : { ...a, desc: [], itens: a.itens || [], mudas: a.mudas || [] };
 
-const EXEMPLOS = ['No jantar comi duas fatias de pizza', 'Não tomei a vitamina', 'Troquei o arroz por batata no almoço'], EXREF = ['Comi duas fatias de pizza', 'Troquei o arroz por batata', 'Comi só metade'];
+const EXEMPLOS = ['No jantar comi duas fatias de pizza', 'Não tomei a vitamina', 'Troquei o arroz por batata no almoço', 'Quero outras opções para o jantar'], EXREF = ['Comi duas fatias de pizza', 'Troquei o arroz por batata', 'Comi só metade'];
 export function FolhaFala({ d = hoje(), refe = null, ja = false, ini = [] }) {
   usaDados(); const [t, setT] = useState(''), [l, setL] = useState(ini), [ouvindo, setO] = useState(false), [erro, setE] = useState(''); const para = useRef(null), vivo = useRef(true), tem = useRef(0); tem.current = l.length; const r = refe ? dia(d).refs.find(x => x.id === refe) : null;
-  const le = txt => { const x = String(txt || '').trim(); if (!x) return; const n = entende(x, { d, ref: refe }); if (!n.length) { setT(x); setE(`Não entendi "${cap(x)}". Diga a refeição e a comida, como em "no jantar comi duas fatias de pizza".`); return; } setE(''); setT(''); if (n.every(a => a.tipo === 'certo')) { if (!tem.current) fechaE(1, () => avisar('Tudo certo. O plano já está contado.')); return; } setL(o => [...o, ...n.filter(a => a.tipo !== 'certo').map(supoe)]); };
+  const le = txt => { const x = String(txt || '').trim(); if (!x) return; const n = entende(x, { d, ref: refe }); if (!n.length) { setT(x); setE(`Não entendi "${cap(x)}". Diga a refeição e a comida, como em "no jantar comi duas fatias de pizza".`); return; } setE(''); setT(''); if (n[0].tipo === 'opcoes') return tem.current ? abre(FolhaOpcoes, { d: n[0].d, id: n[0].ref }) : fechaE(1, () => abre(FolhaOpcoes, { d: n[0].d, id: n[0].ref })); if (n.every(a => a.tipo === 'certo')) { if (!tem.current) fechaE(1, () => avisar('Tudo certo. O plano já está contado.')); return; } setL(o => [...o, ...n.filter(a => a.tipo !== 'certo').map(supoe)]); };
   const ouvir = () => { if (!SR) return; if (ouvindo) { para.current && para.current(); return; } setE(''); setT(''); setO(true); try { para.current = ouve({ parcial: x => vivo.current && setT(x), erro: x => vivo.current && setE(x), fim: x => { para.current = null; if (!vivo.current) return; setO(false); le(x); } }); } catch { setO(false); setE(ERROS['not-allowed']); } };
   useEffect(() => { if (ja) ouvir(); return () => { vivo.current = false; if (para.current) para.current(); }; }, []);
   const p = pronta(l), salva = () => { const x = aplica(p); fechaE(1, () => avisar(`Anotado: ${lista(x.nomes)}`, { t: 'Desfazer', f: x.desfaz })); };

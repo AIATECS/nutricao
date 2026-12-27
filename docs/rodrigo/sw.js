@@ -1,6 +1,6 @@
 /* Offline deste app. Os arquivos ficam em IndexedDB, e não no Cache Storage, porque os apps de treino
    (mesmo endereço) apagam todos os caches que não são deles quando se atualizam. */
-const V = '4e75729642', FIXOS = ["./index.html","./manifest.webmanifest","./icon-192.png","../core/app.55d623b8df.js","../core/app.ff0ba9ec35.css","../core/mona.01d26acdf6.woff2","../core/alimentos.441b746638.json"], SOB_USO = /\/core\/(pdf|zxing|ocr\/)/, BANCO = 'nutri-arquivos-rodrigo';
+const V = '43212a5193', FIXOS = ["./index.html","./manifest.webmanifest","./icon-192.png","../core/app.ca08e03d04.js","../core/app.d125ce95d7.css","../core/mona.01d26acdf6.woff2","../core/alimentos.22b9b82fbb.json"], SOB_USO = /\/core\/(pdf|zxing|ocr\/)/, BANCO = 'nutri-arquivos-rodrigo';
 let P = null; const abs = u => new URL(u, self.registration.scope).href;
 const db = () => P || (P = new Promise((ok, no) => { const r = indexedDB.open(BANCO, 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); P = null; }; ok(r.result); }; r.onerror = () => { P = null; no(r.error); }; }));
 const tx = async (modo, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('a', modo), r = f(t.objectStore('a')); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };

@@ -49,6 +49,15 @@ Ninguém precisa marcar refeição. Cada uma entra na conta na hora dela, e a pe
 - Entender o texto é feito no aparelho, por regras, sem IA: refeição, dia, alimento, quantidade, troca, retirada, algo a mais, água, dia sem treino.
 - Nada vale antes de a pessoa conferir e salvar. Quantidade que ela não disse aparece como "confira", e comida que não está no banco entra pelo tamanho.
 
+## 3.3 Outras opções para uma refeição
+Pratos diferentes com as mesmas calorias, macros, minerais e vitaminas da refeição do plano (`src/dominio/opcoes.js`, `pratos.js` e `micros.js`).
+
+- `pratos.js` guarda só ideias de prato, com os limites de cada ingrediente. As quantidades saem da conta, feita no aparelho para a refeição de cada pessoa.
+- Margem: 6% nas calorias (ou 15 kcal), 12% em proteína e carboidrato (ou 3 g e 4 g), 20% em gordura (ou 3 g). Mineral, vitamina ou fibra que a refeição garante (10% ou mais da necessidade do dia) precisa ficar em pelo menos 80%. Quem falha em um só aparece separado, dizendo qual.
+- Café, salada à vontade e suplemento da refeição continuam. Leite, whey, requeijão e pão são os que a pessoa já usa. "Não sugerir" tira o alimento, e favorito aparece mais. A ordem muda a cada dia, e os pratos que fecham para os dois vêm primeiro: os dois apps mostram os mesmos, cada um com as suas quantidades.
+- "Comer hoje" troca só naquele dia e entra na hora da refeição. "Guardar na dieta" cria uma alternativa em todos os tipos de dia que têm a refeição.
+- Os micros ficam no banco de alimentos (campo `mi`, por 100 g) e são lidos pelo alimento, então nada muda no que já foi registrado. Vêm da TACO; o que ela não analisou vem do USDA, e rótulos usam um alimento parecido (marca `me`). A necessidade diária é a DRI das National Academies, por sexo e idade. `dados/micros.py` refaz esses valores.
+
 ## 4. Relógio e Samsung Health
 Página da web não acessa o Samsung Health. O caminho é relógio → Samsung Health → Health Connect (Android 14 ou mais novo) → **ponte** → este app.
 
@@ -89,4 +98,4 @@ A TBCA exige licença paga para entrar em aplicativos. O banco usa TACO 4ª edi�
 - Dia registrado pela metade não entra nas médias. Quando falta dado, a tela diz o que falta.
 
 ## Fontes e licenças
-TACO 4ª edição (NEPA/Unicamp) · USDA FoodData Central (domínio público) · rótulos dos fabricantes · Open Food Facts (ODbL, consultado ao vivo) · Mona Sans (OFL 1.1) · Preact, jsPDF (MIT) · Tesseract.js, ZXing (Apache 2.0).
+TACO 4ª edição (NEPA/Unicamp) · USDA FoodData Central (domínio público) · rótulos dos fabricantes · Open Food Facts (ODbL, consultado ao vivo) · DRI das National Academies (necessidade diária de minerais e vitaminas) · Mona Sans (OFL 1.1) · Preact, jsPDF (MIT) · Tesseract.js, ZXing (Apache 2.0).

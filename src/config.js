@@ -15,7 +15,7 @@ export const VARIANTES = {
     musculos: MUSCULOS
   }
 };
-export const VERSAO = '1.1.0';
+export const VERSAO = '1.2.0';
 export function variante() {
   const v = (typeof document !== 'undefined' && document.documentElement.dataset.pessoa) || (typeof globalThis !== 'undefined' && globalThis.__PESSOA__) || 'juliana';
   return VARIANTES[v] || VARIANTES.juliana;

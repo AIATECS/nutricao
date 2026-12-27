@@ -42,6 +42,8 @@ export const plural = (n, s, p) => fmt(n) + ' ' + (Math.abs(n) === 1 ? s : p || 
 // "2 unidades médias", "3 colheres de sopa cheias"
 const plP = w => /ão$/.test(w) ? w.replace(/ão$/, 'ões') : /[aeiouáéíóú]$/.test(w) ? w + 's' : /[rz]$/.test(w) ? w + 'es' : /l$/.test(w) ? w.replace(/l$/, 'is') : w;
 export const medPl = (u, q) => q < 2 || u === 'g' || u === 'ml' ? u : u.split(' ').map((w, i) => !i || /^(médi[ao]|chei[ao]|ras[ao]|pequen[ao]|grande|picad[ao]|ralad[ao])$/.test(w) ? plP(w) : w).join(' ');
+// "o jantar", "a vitamina"
+export const comArtigo = n => (/^(vitamina|ceia|refei|cola[cç]|sobremesa|merenda|janta\b)/i.test(n) ? 'a ' : 'o ') + n.toLowerCase();
 export const lista = (a, e = 'e') => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + e + ' ' + a[a.length - 1];
 
 /* ---------- estatística ---------- */

@@ -11,7 +11,7 @@ Dois aplicativos individuais de nutrição esportiva e composição corporal, co
 
 ```
 npm install
-npm test          # contas, trocas, receitas, contagem automática, fala, integração com o treino, ponte Java e JavaScript
+npm test          # contas, trocas, receitas, contagem automática, fala, outras opções de refeição, integração com o treino, ponte Java e JavaScript
 npm run build     # gera docs/, que é o que o GitHub Pages publica
 ```
 

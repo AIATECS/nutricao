@@ -98,6 +98,6 @@ video.cam{width:100%;border-radius:22px;background:#000;aspect-ratio:4/3;object-
   .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.duas>div,.duas>.sec:first-child,.duas>div>.sec:first-child{margin-top:0!important}.estreita{max-width:640px}
   .fo{bottom:auto;top:50%;transform:translateY(-50%);border-radius:30px;border-bottom:1px solid var(--linha);max-height:88vh;animation:surge .16s}.fo.alta{height:86vh}.toa{bottom:32px}.pil-l{margin:0;padding:2px 0;flex-wrap:wrap}
 }
-@media (max-width:359px){:root{--pad:14px}.seg button{font-size:12.5px;padding:0 3px}.cal{gap:3px}.nu{letter-spacing:-.04em}.app{padding-left:14px;padding-right:14px}.gau .ce .nu{font-size:50px}.gr4{gap:8px}}
+@media (max-width:359px){:root{--pad:14px}.fo>footer .bt{padding:0 12px}.seg button{font-size:12.5px;padding:0 3px}.cal{gap:3px}.nu{letter-spacing:-.04em}.app{padding-left:14px;padding-right:14px}.gau .ce .nu{font-size:50px}.gr4{gap:8px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body::before,nav,.lado{display:none}}
