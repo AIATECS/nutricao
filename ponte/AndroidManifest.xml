@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.aiatecs.nutricao.ponte" android:versionCode="1" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.aiatecs.nutricao.ponte" android:versionCode="2" android:versionName="1.1">
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="35" />
     <!-- Só leitura, e só do que o app de nutrição usa. Não pede internet: a ponte não tem como enviar dados sozinha. -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />

@@ -36,6 +36,8 @@ Página da web não acessa o Samsung Health. O caminho é relógio → Samsung H
 
 A ponte não pede acesso à internet e só devolve dados para `aiatecs.github.io/nutricao/`. O Samsung Health não repassa músculo esquelético nem água ao Health Connect: esses dois entram por print (leitura no aparelho, com conferência) ou pelos arquivos CSV de "Baixar dados pessoais".
 
+O total de passos do Health Connect ignora aplicativos fora da lista de prioridade do celular. A ponte compara com o total do próprio Samsung Health e usa o maior, sem somar os dois.
+
 O mesmo treino ou cardio vindo de duas fontes conta uma vez. Do exercício é descontado o gasto de repouso, e os passos do cardio não são somados de novo.
 
 ## 5. Navegação

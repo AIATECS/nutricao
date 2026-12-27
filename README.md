@@ -17,4 +17,6 @@ npm run build     # gera docs/, que é o que o GitHub Pages publica
 
 Pastas: `src/dominio` (contas, sem tela), `src/telas` e `src/ui` (interface), `src/lib` (banco local, datas, criptografia), `src/web` (páginas, offline, ícones), `dados` (banco de alimentos), `ponte` (aplicativo Android que lê o Health Connect), `test`.
 
+A ponte tem um teste em emulador (Android 14, 15 e 16) que percorre o site publicado, a permissão do Health Connect e a volta ao app: aba Actions, "Teste da ponte em Android". Os dados são inventados.
+
 O desenho completo está em [ARQUITETURA.md](ARQUITETURA.md).

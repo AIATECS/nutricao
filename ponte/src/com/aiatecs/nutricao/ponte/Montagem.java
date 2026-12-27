@@ -1,5 +1,8 @@
 package com.aiatecs.nutricao.ponte;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -15,6 +18,7 @@ final class Montagem {
     static final class Sono { long ini, fim; String app; double prof, leve, rem, acord, outro; Sono(long i, long f, String a) { ini = i; fim = f; app = a; } double dormido() { double s = prof + leve + rem + outro; return s > 0 ? s : (fim - ini) / 60000d - acord; } }
     static final class Medida { long ts; String app, campo; double v; Medida(long t, String a, String c, double v) { ts = t; app = a; campo = c; this.v = v; } }
 
+    static final String SAMSUNG = "com.sec.android.app.shealth";
     final TreeMap<String, Map<String, Object>> dias = new TreeMap<String, Map<String, Object>>();
     final List<Exerc> exerc = new ArrayList<Exerc>();
     final List<Trecho> total = new ArrayList<Trecho>(), ativas = new ArrayList<Trecho>(), dist = new ArrayList<Trecho>();
@@ -27,6 +31,29 @@ final class Montagem {
         Map<String, Object> d = dias.get(iso);
         if (d == null) { d = new LinkedHashMap<String, Object>(); dias.put(iso, d); }
         d.put(campo, arred(v, casas));
+    }
+
+    /**
+     * O total por dia do Health Connect deixa de fora os aplicativos que não estão na lista de prioridade do celular.
+     * Aqui entra o total do Samsung Health (ou, se o dia veio vazio, o do aplicativo com mais registros). Vale o maior; nunca soma um com o outro.
+     */
+    void reforca(String campo, List<Trecho> l, ZoneId z, String desde, int casas) {
+        TreeMap<String, Map<String, Double>> t = new TreeMap<String, Map<String, Double>>();
+        for (Trecho x : l) {
+            long a = x.ini;
+            do {
+                LocalDate d = Instant.ofEpochMilli(a).atZone(z).toLocalDate(); long b = Math.min(x.fim, d.plusDays(1).atStartOfDay(z).toInstant().toEpochMilli());
+                double v = x.fim > x.ini ? x.v * (b - a) / (double) (x.fim - x.ini) : x.v; String k = d.toString();
+                Map<String, Double> m = t.get(k); if (m == null) { m = new LinkedHashMap<String, Double>(); t.put(k, m); }
+                Double s = m.get(x.app); m.put(x.app, (s == null ? 0 : s) + v); a = b;
+            } while (a < x.fim);
+        }
+        for (Map.Entry<String, Map<String, Double>> e : t.entrySet()) {
+            if (e.getKey().compareTo(desde) < 0) continue;
+            Map<String, Object> d = dias.get(e.getKey()); Object o = d == null ? null : d.get(campo); double atual = o == null ? 0 : ((Number) o).doubleValue(); Double sam = e.getValue().get(SAMSUNG); double alvo = 0;
+            if (sam != null) alvo = sam; else if (atual == 0) for (double v : e.getValue().values()) alvo = Math.max(alvo, v);
+            if (alvo > atual) dia(e.getKey(), campo, alvo, casas);
+        }
     }
 
     /** soma os trechos que caem dentro da atividade, na proporção da sobreposição, preferindo o mesmo aplicativo */

@@ -79,16 +79,16 @@ final class Leitor {
             if (pag != -1) b.setPageToken(pag); else b.setAscending(true);
             Espera<ReadRecordsResponse<T>> e = new Espera<ReadRecordsResponse<T>>(); hc.readRecords(b.build(), exec, e);
             ReadRecordsResponse<T> r = e.pega(); o.addAll(r.getRecords()); pag = r.getNextPageToken();
-        } while (pag != -1 && o.size() < 20000);
+        } while (pag != -1 && o.size() < 60000);
         return o;
     }
     private static String app(Record r) { String p = r.getMetadata().getDataOrigin().getPackageName(); return p == null ? "" : p; }
 
     String le(int dias) {
         ZoneId z = ZoneId.systemDefault(); LocalDate h = LocalDate.now(z); deL = h.minusDays(dias - 1).atStartOfDay(); ateL = h.plusDays(1).atStartOfDay(); de = deL.atZone(z).toInstant(); ate = Instant.now();
-        if (pode("READ_STEPS", "Passos")) try { porDia(StepsRecord.STEPS_COUNT_TOTAL, LONGO, "passos", 0); } catch (Exception e) { falhou("Passos", e); }
-        if (pode("READ_DISTANCE", "Distância")) try { porDia(DistanceRecord.DISTANCE_TOTAL, KM, "dist", 2); for (DistanceRecord r : registros(DistanceRecord.class)) m.dist.add(new Montagem.Trecho(r.getStartTime().toEpochMilli(), r.getEndTime().toEpochMilli(), KM.de(r.getDistance()), app(r))); } catch (Exception e) { falhou("Distância", e); }
-        if (pode("READ_ACTIVE_CALORIES_BURNED", "Calorias ativas")) try { porDia(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, KCAL, "kcalAtivas", 0); for (ActiveCaloriesBurnedRecord r : registros(ActiveCaloriesBurnedRecord.class)) m.ativas.add(new Montagem.Trecho(r.getStartTime().toEpochMilli(), r.getEndTime().toEpochMilli(), KCAL.de(r.getEnergy()), app(r))); } catch (Exception e) { falhou("Calorias ativas", e); }
+        if (pode("READ_STEPS", "Passos")) try { porDia(StepsRecord.STEPS_COUNT_TOTAL, LONGO, "passos", 0); List<Montagem.Trecho> l = new ArrayList<Montagem.Trecho>(); for (StepsRecord r : registros(StepsRecord.class)) l.add(new Montagem.Trecho(r.getStartTime().toEpochMilli(), r.getEndTime().toEpochMilli(), r.getCount(), app(r))); m.reforca("passos", l, z, deL.toLocalDate().toString(), 0); } catch (Exception e) { falhou("Passos", e); }
+        if (pode("READ_DISTANCE", "Distância")) try { porDia(DistanceRecord.DISTANCE_TOTAL, KM, "dist", 2); for (DistanceRecord r : registros(DistanceRecord.class)) m.dist.add(new Montagem.Trecho(r.getStartTime().toEpochMilli(), r.getEndTime().toEpochMilli(), KM.de(r.getDistance()), app(r))); m.reforca("dist", m.dist, z, deL.toLocalDate().toString(), 2); } catch (Exception e) { falhou("Distância", e); }
+        if (pode("READ_ACTIVE_CALORIES_BURNED", "Calorias ativas")) try { porDia(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, KCAL, "kcalAtivas", 0); for (ActiveCaloriesBurnedRecord r : registros(ActiveCaloriesBurnedRecord.class)) m.ativas.add(new Montagem.Trecho(r.getStartTime().toEpochMilli(), r.getEndTime().toEpochMilli(), KCAL.de(r.getEnergy()), app(r))); m.reforca("kcalAtivas", m.ativas, z, deL.toLocalDate().toString(), 0); } catch (Exception e) { falhou("Calorias ativas", e); }
         if (pode("READ_TOTAL_CALORIES_BURNED", "Calorias totais")) try { for (TotalCaloriesBurnedRecord r : registros(TotalCaloriesBurnedRecord.class)) m.total.add(new Montagem.Trecho(r.getStartTime().toEpochMilli(), r.getEndTime().toEpochMilli(), KCAL.de(r.getEnergy()), app(r))); } catch (Exception e) { falhou("Calorias totais", e); }
         boolean fc = pode("READ_HEART_RATE", "Batimentos"); if (fc) try { porDia(HeartRateRecord.BPM_AVG, LONGO, "fcMed", 0); porDia(HeartRateRecord.BPM_MAX, LONGO, "fcMax", 0); } catch (Exception e) { falhou("Batimentos", e); }
         if (pode("READ_RESTING_HEART_RATE", "Batimento em repouso")) try { porDia(RestingHeartRateRecord.BPM_AVG, LONGO, "fcRep", 0); } catch (Exception e) { falhou("Batimento em repouso", e); }
