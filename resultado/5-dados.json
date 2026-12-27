@@ -1,0 +1,355 @@
+[
+ {
+  "id": "sh_1798107000000",
+  "ts": 1798107000000,
+  "equip": "outro",
+  "equipOutro": "com.aiatecs.nutricao.semeador",
+  "peso": 60.2,
+  "pg": 26,
+  "smm": null,
+  "mg": null,
+  "agua": null,
+  "tmb": 1332,
+  "mlg": 44.5,
+  "visc": null,
+  "fonte": "ponte",
+  "col": "bio",
+  "upd": 1798332266778,
+  "key": "bio|sh_1798107000000"
+ },
+ {
+  "id": "ponte",
+  "k": "presente",
+  "pedidoEm": 1798332278422,
+  "col": "cfg",
+  "upd": 1798332278422,
+  "key": "cfg|ponte",
+  "ultima": 1798332266778,
+  "resumo": {
+   "dias": 9,
+   "exerc": 8,
+   "sono": 9,
+   "corpo": 1
+  },
+  "erros": [],
+  "permissoes": [
+   "READ_STEPS",
+   "READ_DISTANCE",
+   "READ_ACTIVE_CALORIES_BURNED",
+   "READ_TOTAL_CALORIES_BURNED",
+   "READ_HEART_RATE",
+   "READ_RESTING_HEART_RATE",
+   "READ_EXERCISE",
+   "READ_SLEEP",
+   "READ_WEIGHT",
+   "READ_BODY_FAT",
+   "READ_LEAN_BODY_MASS",
+   "READ_BODY_WATER_MASS",
+   "READ_BASAL_METABOLIC_RATE",
+   "READ_HYDRATION"
+  ]
+ },
+ {
+  "passos": 5700,
+  "dist": 4.2,
+  "fcRep": 58,
+  "aguaSaude": 1200,
+  "sonoMin": 420,
+  "sonoIni": 1797474600000,
+  "sonoFim": 1797500700000,
+  "fases": {
+   "prof": 75,
+   "leve": 255,
+   "rem": 90,
+   "acord": 15
+  },
+  "sonoNota": null,
+  "id": "2026-12-17",
+  "src": "ponte",
+  "em": 1798332266777,
+  "col": "saude",
+  "upd": 1798332266777,
+  "key": "saude|2026-12-17"
+ },
+ {
+  "passos": 5700,
+  "dist": 4.2,
+  "fcRep": 58,
+  "aguaSaude": 1200,
+  "sonoMin": 420,
+  "sonoIni": 1797561000000,
+  "sonoFim": 1797587100000,
+  "fases": {
+   "prof": 75,
+   "leve": 255,
+   "rem": 90,
+   "acord": 15
+  },
+  "sonoNota": null,
+  "id": "2026-12-18",
+  "src": "ponte",
+  "em": 1798332266777,
+  "col": "saude",
+  "upd": 1798332266777,
+  "key": "saude|2026-12-18"
+ },
+ {
+  "passos": 5700,
+  "dist": 4.2,
+  "fcRep": 58,
+  "aguaSaude": 1200,
+  "sonoMin": 420,
+  "sonoIni": 1797647400000,
+  "sonoFim": 1797673500000,
+  "fases": {
+   "prof": 75,
+   "leve": 255,
+   "rem": 90,
+   "acord": 15
+  },
+  "sonoNota": null,
+  "id": "2026-12-19",
+  "src": "ponte",
+  "em": 1798332266777,
+  "col": "saude",
+  "upd": 1798332266777,
+  "key": "saude|2026-12-19"
+ },
+ {
+  "passos": 5700,
+  "dist": 4.2,
+  "fcRep": 58,
+  "aguaSaude": 1200,
+  "sonoMin": 420,
+  "sonoIni": 1797733800000,
+  "sonoFim": 1797759900000,
+  "fases": {
+   "prof": 75,
+   "leve": 255,
+   "rem": 90,
+   "acord": 15
+  },
+  "sonoNota": null,
+  "id": "2026-12-20",
+  "src": "ponte",
+  "em": 1798332266777,
+  "col": "saude",
+  "upd": 1798332266777,
+  "key": "saude|2026-12-20"
+ },
+ {
+  "passos": 5700,
+  "dist": 4.2,
+  "kcalAtivas": 210,
+  "fcMed": 126,
+  "fcMax": 148,
+  "fcRep": 58,
+  "aguaSaude": 1200,
+  "exerc": [
+   {
+    "ini": 1797888600000,
+    "min": 55,
+    "tipo": "musculacao",
+    "titulo": "Musculação",
+    "kcal": 230,
+    "fc": 118,
+    "fcmax": 128,
+    "km": null
+   },
+   {
+    "ini": 1797892200000,
+    "min": 35,
+    "tipo": "eliptico",
+    "titulo": "",
+    "kcal": 210,
+    "fc": 138,
+    "fcmax": 148,
+    "km": null
+   }
+  ],
+  "sonoMin": 420,
+  "sonoIni": 1797820200000,
+  "sonoFim": 1797846300000,
+  "fases": {
+   "prof": 75,
+   "leve": 255,
+   "rem": 90,
+   "acord": 15
+  },
+  "sonoNota": null,
+  "id": "2026-12-21",
+  "src": "ponte",
+  "em": 1798332266777,
+  "col": "saude",
+  "upd": 1798332266777,
+  "key": "saude|2026-12-21"
+ },
+ {
+  "passos": 5700,
+  "dist": 4.2,
+  "kcalAtivas": 210,
+  "fcMed": 138,
+  "fcMax": 148,
+  "fcRep": 58,
+  "aguaSaude": 1200,
+  "exerc": [
+   {
+    "ini": 1797978600000,
+    "min": 35,
+    "tipo": "eliptico",
+    "titulo": "",
+    "kcal": 210,
+    "fc": 138,
+    "fcmax": 148,
+    "km": null
+   }
+  ],
+  "sonoMin": 420,
+  "sonoIni": 1797906600000,
+  "sonoFim": 1797932700000,
+  "fases": {
+   "prof": 75,
+   "leve": 255,
+   "rem": 90,
+   "acord": 15
+  },
+  "sonoNota": null,
+  "id": "2026-12-22",
+  "src": "ponte",
+  "em": 1798332266777,
+  "col": "saude",
+  "upd": 1798332266777,
+  "key": "saude|2026-12-22"
+ },
+ {
+  "passos": 5700,
+  "dist": 4.2,
+  "kcalAtivas": 210,
+  "fcMed": 126,
+  "fcMax": 148,
+  "fcRep": 58,
+  "aguaSaude": 1200,
+  "exerc": [
+   {
+    "ini": 1798061400000,
+    "min": 55,
+    "tipo": "musculacao",
+    "titulo": "Musculação",
+    "kcal": 230,
+    "fc": 118,
+    "fcmax": 128,
+    "km": null
+   },
+   {
+    "ini": 1798065000000,
+    "min": 35,
+    "tipo": "eliptico",
+    "titulo": "",
+    "kcal": 210,
+    "fc": 138,
+    "fcmax": 148,
+    "km": null
+   }
+  ],
+  "sonoMin": 420,
+  "sonoIni": 1797993000000,
+  "sonoFim": 1798019100000,
+  "fases": {
+   "prof": 75,
+   "leve": 255,
+   "rem": 90,
+   "acord": 15
+  },
+  "sonoNota": null,
+  "id": "2026-12-23",
+  "src": "ponte",
+  "em": 1798332266778,
+  "col": "saude",
+  "upd": 1798332266778,
+  "key": "saude|2026-12-23"
+ },
+ {
+  "passos": 5700,
+  "dist": 4.2,
+  "kcalAtivas": 210,
+  "fcMed": 138,
+  "fcMax": 148,
+  "fcRep": 58,
+  "aguaSaude": 1200,
+  "exerc": [
+   {
+    "ini": 1798151400000,
+    "min": 35,
+    "tipo": "eliptico",
+    "titulo": "",
+    "kcal": 210,
+    "fc": 138,
+    "fcmax": 148,
+    "km": null
+   }
+  ],
+  "sonoMin": 420,
+  "sonoIni": 1798079400000,
+  "sonoFim": 1798105500000,
+  "fases": {
+   "prof": 75,
+   "leve": 255,
+   "rem": 90,
+   "acord": 15
+  },
+  "sonoNota": null,
+  "id": "2026-12-24",
+  "src": "ponte",
+  "em": 1798332266778,
+  "col": "saude",
+  "upd": 1798332266778,
+  "key": "saude|2026-12-24"
+ },
+ {
+  "passos": 5700,
+  "dist": 4.2,
+  "kcalAtivas": 210,
+  "fcMed": 126,
+  "fcMax": 148,
+  "fcRep": 58,
+  "aguaSaude": 1200,
+  "exerc": [
+   {
+    "ini": 1798234200000,
+    "min": 55,
+    "tipo": "musculacao",
+    "titulo": "Musculação",
+    "kcal": 230,
+    "fc": 118,
+    "fcmax": 128,
+    "km": null
+   },
+   {
+    "ini": 1798237800000,
+    "min": 35,
+    "tipo": "eliptico",
+    "titulo": "",
+    "kcal": 210,
+    "fc": 138,
+    "fcmax": 148,
+    "km": null
+   }
+  ],
+  "sonoMin": 420,
+  "sonoIni": 1798165800000,
+  "sonoFim": 1798191900000,
+  "fases": {
+   "prof": 75,
+   "leve": 255,
+   "rem": 90,
+   "acord": 15
+  },
+  "sonoNota": null,
+  "id": "2026-12-25",
+  "src": "ponte",
+  "em": 1798332266778,
+  "col": "saude",
+  "upd": 1798332266778,
+  "key": "saude|2026-12-25"
+ }
+]
