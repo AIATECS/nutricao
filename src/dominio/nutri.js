@@ -13,6 +13,8 @@ export function novoItem(ref, q, u) {
   return { id: uid(), ref, n: f.n, q: qt, u: m.n, g: qt * m.g, v: nutrientes(f), ...(f.est ? { est: true } : {}) };
 }
 export function ajustaItem(it, q, u) { const m = medidas(it.ref).find(x => x.n === u) || (u === it.u && it.q ? { n: it.u, g: it.g / it.q } : { n: 'g', g: 1 }); return { ...it, q, u: m.n, g: q * m.g }; }
+// "à vontade" (av) não pede quantidade nem conta caloria; fx guarda a faixa escrita na dieta, como "60 a 80 g"
+export const semQtd = i => !(i.g > 0) && !i.av;
 export const itemLivre = (n, v, est = true) => ({ id: uid(), ref: null, n, q: 1, u: 'porção', g: 100, v: { ...ZERO(), ...v }, est });
 export const totalItem = it => vezes(it.v || ZERO(), (it.g || 0) / 100 * (it.frac == null ? 1 : it.frac));
 export const somaItens = l => (l || []).reduce((a, i) => mais(a, totalItem(i)), ZERO());

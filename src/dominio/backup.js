@@ -7,7 +7,7 @@ import { VERSAO } from '../config.js';
 const FORMATO = 'nutricao-backup';
 const paraB64 = async b => b64u(await b.arrayBuffer());
 export async function gera({ senha, fotos, pessoa }) {
-  const docs = exportaDocs().filter(d => !(d.col === 'cfg' && ['ia', 'ponte'].includes(d.id))); const blobs = []; if (fotos) for (const f of todos('fotos')) { const b = await getBlob(f.id); if (b) blobs.push({ id: f.id, tipo: b.type, b64: await paraB64(b) }); }
+  const docs = exportaDocs().filter(d => !(d.col === 'cfg' && ['ia', 'ponte', 'pacote'].includes(d.id))); const blobs = []; if (fotos) for (const f of todos('fotos')) { const b = await getBlob(f.id); if (b) blobs.push({ id: f.id, tipo: b.type, b64: await paraB64(b) }); }
   const corpo = JSON.stringify({ formato: FORMATO, v: 1, app: VERSAO, pessoa, em: Date.now(), docs, blobs }); let txt = corpo; if (senha) { const sal = crypto.getRandomValues(new Uint8Array(16)), it = 310000, k = await chaveDeSenha(senha, sal, it); txt = JSON.stringify({ formato: FORMATO, cifrado: true, pessoa, em: Date.now(), kdf: 'PBKDF2-SHA256', iter: it, sal: b64u(sal), caixa: b64u(await fechaCaixa(corpo, k)) }); }
   return { nome: `nutricao-${pessoa}-${hoje()}${senha ? '-com-senha' : ''}.json`, txt, n: docs.length, fotos: blobs.length };
 }

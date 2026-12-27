@@ -6,7 +6,7 @@ import { totais, porCem, porPorcao, custo, gramasPara, sugereLanche, recheioPorU
 import { alimento, medidas, nutrientes, busca } from '../dominio/alimentos.js';
 import { novoItem, vezes, somaItens, mais } from '../dominio/item.js';
 import { ajustaItem } from '../dominio/nutri.js';
-import { metaDia, novaRef, nomePorHora, apagaRef } from '../dominio/dias.js';
+import { metaDia, novaRef, nomePorHora, apagaRef, recalculaReceita } from '../dominio/dias.js';
 import { hoje, soma, fmt, fmtF, grana, plural, media, difDias, hhmm, uid, cap, lista, medPl } from '../lib/util.js';
 import { variante, VARIANTES } from '../config.js';
 import { Escolher } from './Escolher.jsx';
@@ -18,7 +18,7 @@ export function Receitas() {
     {l.length ? <div class="pan fl">{l.map(r => { const inc = incompletos(r).length || !r.itens.length, pp = porPorcao(r), lt = loteAtivo(r.id), e = lt && lote(lt, r); return <button class="li" key={r.id} onClick={() => ir('receita', { id: r.id })}><span class="cr"><span class="ft um" style="display:block">{r.nome || 'Receita sem nome'}</span><span class="t2 pq um" style="display:block">{inc ? <span style="color:var(--cuida)">{r.itens.length ? `Faltam as quantidades de ${plural(incompletos(r).length, 'ingrediente')}` : 'Adicione os ingredientes'}</span> : r.porcoes ? `${fmt(pp.v.k)} kcal e ${fmt(pp.v.p)} g de proteína por porção` : `${fmt(porCem(r).cem.k)} kcal em 100 g`}</span></span>{e && e.resta > 0 && <span class="sel">{fmt(e.resta)} g prontos</span>}<I n="vai" style="opacity:.5;width:17px" /></button>; })}</div> : <div class="pan"><Vazio t="Receitas da casa" x="Patê, vitamina, marmita: cadastre uma vez e registre por grama ou por porção." /></div>}
     <button class="li" style="margin-top:18px" onClick={() => ir('lanche', {})}><I n="calc" /><span class="cr"><span class="ft" style="display:block">Montar lanche</span><span class="t2 pq">Quantas bisnaguinhas e quantos gramas de recheio em cada uma</span></span><I n="vai" style="opacity:.5;width:17px" /></button></div>;
 }
-const salva = (id, f) => muda('receitas', id, f);
+const salva = (id, f) => { const r = muda('receitas', id, f); recalculaReceita(id); return r; };
 export function Receita({ id, ed }) {
   usaDados(); const r = get('receitas', id); const [edita, setEd] = useState(!!ed); if (!r) return <div class="app"><Tit t="Receita" volta={volta} /><p class="t2">Esta receita foi apagada.</p></div>;
   return <div class="app"><Tit t={r.nome || 'Nova receita'} volta={volta}>{!edita && <Ic n="edita" rot="Editar receita" onClick={() => setEd(true)} />}</Tit>{edita ? <Editar r={r} pronto={() => setEd(false)} /> : <Ver r={r} editar={() => setEd(true)} />}</div>;

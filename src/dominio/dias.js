@@ -2,12 +2,20 @@
 import { get, todos, grava, cfg, setCfg } from '../lib/db.js';
 import { uid, hoje, soma, diaSem, clone, hhmm, minutos, ordena } from '../lib/util.js';
 import { copiaItens, somaItens, ordenaRefs, consumida, ZERO, vezes } from './nutri.js';
-import { registraUso } from './alimentos.js';
+import { registraUso, alimento, nutrientes } from './alimentos.js';
+import { incompletos } from './receitas.js';
 import { sessoesDia, treino } from './treino.js';
 
 export const TIPOS_DIA = { treino: 'Dia de treino', descanso: 'Dia de descanso', fds: 'Fim de semana', especial: 'Ocasião especial' };
 export const planos = () => ordena(todos('planos'), p => ['treino', 'descanso', 'fds', 'especial'].indexOf(p.tipo) + (p.ordem || 0) / 100);
 export const planoTipo = t => planos().find(p => p.tipo === t && (p.refeicoes || []).length);
+// quando a receita fica completa, o valor calculado entra no lugar da estimativa em todas as refeições do plano
+export function recalculaReceita(id) {
+  const r = get('receitas', id), ref = 'r_' + id; if (!r || !(r.itens || []).length || incompletos(r).length) return 0; const f = alimento(ref), v = nutrientes(f); let n = 0;
+  const novo = i => { if (i.ref !== ref || JSON.stringify(i.v) === JSON.stringify(v)) return i; n++; const { est, ...x } = i; return { ...x, v, ...(f.est ? { est: true } : {}) }; };
+  planos().forEach(p => { const a = n; const rs = (p.refeicoes || []).map(m => ({ ...m, itens: (m.itens || []).map(novo), alts: (m.alts || []).map(q => ({ ...q, itens: (q.itens || []).map(novo) })) })); if (n > a) grava('planos', { ...p, refeicoes: rs }); });
+  return n;
+}
 export function tipoDia(d) {
   const r = get('dias', d); if (r && r.tipo) return r.tipo; const w = diaSem(d); if ((w === 0 || w === 6) && planoTipo('fds')) return 'fds';
   if (sessoesDia(treino(), d).length) return 'treino'; const dt = cfg('prefs').diasTreino; return dt && dt.includes(w) ? 'treino' : 'descanso';

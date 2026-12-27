@@ -1,7 +1,7 @@
 // Resumos por período, relatórios e sugestões. Tudo calculado sobre o que foi registrado; dia sem registro não vira zero.
 import { get, todos, cfg } from '../lib/db.js';
-import { hoje, soma, intervalo, mediaDe, somaDe, fmt, fmtF, fmtMin, sinal, segunda, difDias, lim, minutos, hhmm, plural, relativo, SEM, diaSem, reta, lista, curta, arred } from '../lib/util.js';
-import { totalDia, aguaDia, adesaoDia, temRegistro, consumida, vezes, mais, totalRef, somaItens, pendenteDia } from './nutri.js';
+import { hoje, soma, intervalo, mediaDe, somaDe, fmt, fmtF, fmtMin, sinal, segunda, difDias, lim, minutos, hhmm, plural, relativo, SEM, diaSem, reta, lista, curta, arred, cap } from '../lib/util.js';
+import { totalDia, aguaDia, adesaoDia, temRegistro, consumida, vezes, mais, totalRef, somaItens, pendenteDia, semQtd } from './nutri.js';
 import { dia, metaDia, tipoDia, planoDoDia } from './dias.js';
 import { gastoDia, cardioDia, musculacaoDia, perfilNumeros, tmbAtual, semTreinoHa } from './gasto.js';
 import { treino, sessoesEm, desempenho, recordes, estagnados, pausas, diasSemTreino, habito, volumeGrupos, indiceForca } from './treino.js';
@@ -51,8 +51,8 @@ export function contextoSemana(d = hoje()) { const a = segunda(d), r = resumo(a,
 export function sugestoes(d = hoje(), max = 3) {
   const o = [], add = (peso, id, tom, t, x, acao) => o.push({ peso, id, tom, t, x, acao }); const a = dia(d), m = metaDia(d), t = totalDia(a), agora = minutos(hhmm()), eHoje = d === hoje(); const n = perfilNumeros(), tr = treino();
   if (!m.k) add(100, 'meta', 'info', 'Defina suas metas', 'Com peso, altura e idade eu calculo uma sugestão. Você revisa e aprova.', { t: 'Calcular metas', ir: 'metas' });
-  const semG = (planoDoDia(d) ? planoDoDia(d).refeicoes : []).flatMap(r => r.itens || []).filter(i => !(i.g > 0)).length, pendG = a.refs.some(r => r.st === 'pend' && r.itens.some(i => !(i.g > 0)));
-  if (eHoje && semG) add(85, 'gramas', 'info', 'Seu plano está sem as quantidades', `Ao registrar cada refeição pela primeira vez, informe os gramas e toque em "Salvar no plano". Depois é só marcar "Comi".`, { t: 'Abrir plano', ir: 'plano' });
+  const semG = (planoDoDia(d) ? planoDoDia(d).refeicoes : []).flatMap(r => r.itens || []).filter(semQtd), pendG = a.refs.some(r => r.st === 'pend' && r.itens.some(semQtd));
+  if (eHoje && semG.length) add(85, 'gramas', 'info', semG.length === 1 ? 'Falta uma quantidade no plano' : `Faltam ${semG.length} quantidades no plano`, `${cap(lista([...new Set(semG.map(i => i.n.toLowerCase()))].slice(0, 5)))}. Ao registrar a refeição, informe o quanto e toque em "Salvar no plano". Depois é só marcar "Comi".`, { t: 'Abrir plano', ir: 'plano' });
   if (eHoje && m.p && temRegistro(a) && !pendG) { const prev = t.p + pendenteDia(a).p; if (agora > 16 * 60 && prev < m.p * 0.88) add(80, 'prot', 'atencao', `Faltam ${fmt(m.p - prev)} g de proteína`, 'Mesmo com as refeições que ainda estão no plano, o dia fecha abaixo da meta.', { t: 'Ver opções', ir: 'completar' }); }
   const ont = get('dias', soma(d, -1)); if (eHoje && ont && temRegistro(ont)) { const to = totalDia(ont), mo = metaDia(soma(d, -1)); if (mo.k && to.k > mo.k * 1.2) { const c = contextoSemana(d); add(78, 'retoma', 'info', 'Ontem passou da meta, e tudo bem', `Um dia não define o resultado. ${c && c.dif != null && c.n > 1 ? `Na semana, sua média está ${Math.abs(c.dif) < 0.05 ? 'na meta' : fmt(Math.abs(c.dif) * 100) + '% ' + (c.dif > 0 ? 'acima' : 'abaixo')}. ` : ''}Hoje é só seguir o plano normal, sem cortar refeição e sem cardio extra.`); } }
   const s = get('saude', d) || {}, bem = get('bem', d) || {}; const son = s.sonoMin || (bem.horas ? bem.horas * 60 : null); if (eHoje && son && son < 360) add(60, 'sono', 'atencao', `Noite curta: ${fmtMin(son)}`, 'Se for treinar, aceite render um pouco menos. A fome também costuma aumentar depois de dormir pouco.');
