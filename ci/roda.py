@@ -40,10 +40,12 @@ def js(c, gesto=False, qual='/nutricao/'):
         if r.get('id') == 1: ws.close(); return r['result'].get('result', {}).get('value', str(r)[:400])
 txt = lambda: js('document.body.innerText') or ''
 def clica(t, gesto=False): return js(f"(()=>{{const b=[...document.querySelectorAll('button,a')].find(x=>x.innerText.trim()==={json.dumps(t)});if(!b)return 'sem botão';b.scrollIntoView({{block:'center'}});b.click();return 'ok'}})()", gesto)
+for x in nos():
+    if rot(x) in ('No thanks', 'Não, obrigado'): toca(x); time.sleep(1); break
 for i in range(8):
     if 'Oi, Juliana' in txt(): break
     time.sleep(4)
-ok('site publicado abre no Chrome do Android', 'Oi, Juliana' in txt()); diz(clica('Começar sem metas')); time.sleep(2); js("location.href='./?ir=integracoes'"); time.sleep(6); foto('3-integracoes'); diz(txt()[:700])
+ok('site publicado abre no Chrome do Android', 'Oi, Juliana' in txt()); diz(clica('Começar sem metas')); time.sleep(2); js("location.href='./?ir=integracoes'"); time.sleep(6); [toca(x) for x in nos() if rot(x) in ('No thanks',)]; time.sleep(1); foto('3-integracoes'); diz(txt()[:700])
 def sincroniza(n):
     adb('logcat', '-c'); t0 = time.time(); diz('botão', clica('Sincronizar agora', True)); time.sleep(3); foto(f'{n}-a-ponte'); marcou = False
     for i in range(24):
@@ -61,12 +63,12 @@ def sincroniza(n):
 LE = """(async()=>{const d=await new Promise((s,n)=>{const r=indexedDB.open('nutricao-juliana');r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)});const l=await new Promise((s,n)=>{const r=d.transaction('docs').objectStore('docs').getAll();r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)});d.close();return JSON.stringify(l.filter(x=>['saude','bio'].includes(x.col)||(x.col==='cfg'&&x.id==='ponte')).map(x=>x.id==='ponte'?{...x,k:x.k?'presente':null}:x))})()"""
 def confere(n):
     d = json.loads(js(LE) or '[]'); json.dump(d, open(f'{O}/{n}-dados.json', 'w'), ensure_ascii=False, indent=1); import datetime as D
-    h = D.datetime.now(D.timezone(D.timedelta(hours=-3))).date(); s = {x['id']: x for x in d if x.get('col') == 'saude'}; b = [x for x in d if x.get('col') == 'bio']; dia = lambda k: s.get(str(h - D.timedelta(days=k)), {})
+    h = D.date.fromisoformat(js("new Date().toLocaleDateString('sv')")); s = {x['id']: x for x in d if x.get('col') == 'saude'}; b = [x for x in d if x.get('col') == 'bio']; dia = lambda k: s.get(str(h - D.timedelta(days=k)), {})
     for k in range(1, 10): x = dia(k); ok(f'{k} dias atrás: passos, distância, repouso e sono', (x.get('passos'), x.get('dist'), x.get('fcRep'), x.get('sonoMin')) == (5700, 4.2, 58, 420), json.dumps({a: x.get(a) for a in ('passos', 'dist', 'fcRep', 'fcMed', 'kcalAtivas', 'sonoMin', 'aguaSaude')}))
     for k in range(1, 6): e = dia(k).get('exerc') or []; q = 2 if k in (1, 3, 5) else 1; ok(f'{k} dias atrás: {q} atividade(s)', len(e) == q, json.dumps(e, ensure_ascii=False)[:400])
     ok('peso, gordura, massa magra e metabolismo', len(b) == 1 and abs(b[0].get('peso', 0) - 60.2) < .01 and abs(b[0].get('pg', 0) - 26) < .01 and abs((b[0].get('tmb') or 0) - 1332) <= 1, json.dumps(b, ensure_ascii=False)[:400]); return d
 sincroniza('4'); diz(txt()[:900]); a = confere('4'); ok('o app diz que sincronizou', 'Sincronizado' in txt() or 'sincronizado' in txt()); ok('o endereço ficou limpo', all('#ponte' not in p['url'] for p in paginas()), [p['url'][:80] for p in paginas()])
 js("location.href='./?ir=integracoes'"); time.sleep(5); sincroniza('5'); b = confere('5'); foto('5-e')
 sh('am start -W -n com.aiatecs.nutricao.ponte/.Principal'); time.sleep(2); foto('6-ponte-sozinha'); diz(' / '.join(rot(x) for x in nos() if rot(x))[:600])
-js("location.href='./?ir=hoje'"); sh('am start -p com.android.chrome -a android.intent.action.MAIN'); time.sleep(5); foto('7-hoje')
+js("location.href='./?ir=hoje'"); sh('am start -p com.android.chrome -a android.intent.action.MAIN'); time.sleep(5); [toca(x) for x in nos() if rot(x) in ('No thanks', 'Close')]; time.sleep(2); foto('7-hoje')
 diz('FALHAS:', falhas or 'nenhuma')
