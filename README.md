@@ -5,7 +5,7 @@ Dois aplicativos individuais de nutrição esportiva e composição corporal, co
 - Site: `https://aiatecs.github.io/nutricao/`
 - Cada pessoa instala só o seu: `/juliana/` ou `/rodrigo/`
 
-**Nenhum dado pessoal fica neste repositório.** Refeições, metas, avaliações e fotos existem só no aparelho de cada um.
+**Nenhum dado pessoal fica neste repositório.** Refeições, metas, avaliações e fotos existem só no aparelho de cada um. A pasta `cifrado` guarda o ponto de partida de cada pessoa, fechado com senha (AES-256, chave derivada com PBKDF2 de 1 milhão de rodadas); sem a senha, não há o que ler.
 
 ## Como mexer
 

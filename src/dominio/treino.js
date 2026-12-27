@@ -62,6 +62,8 @@ export const defineTreino = t => { T = t; bruto = null; };
 export const sessoesEm = (t, a, b) => t ? t.sessoes.filter(s => s.iso >= a && s.iso <= b) : [];
 export const sessoesDia = (t, d) => t ? t.sessoes.filter(s => s.iso === d) : [];
 export function proximo(t) { if (!t || !t.planos.length) return null; let m = null, v = '9999'; for (const p of t.planos) { const u = [...t.sessoes].reverse().find(s => s.planId === p.id || s.nome === p.nome); const k = u ? u.iso : ''; if (k < v) { v = k; m = p; } } return m ? { plano: m, ultima: v || null } : null; }
+// melhor série de trabalho da última vez que o exercício foi feito
+export function ultimaCarga(t, nome) { const n = chave(nome); for (let i = t.sessoes.length - 1; i >= 0; i--) { const it = t.sessoes[i].itens.find(x => chave(x.nome) === n); if (!it) continue; const s = it.sets.filter(x => x.t === 'F'); if (s.length) return { ...s.reduce((a, b) => b.w > a.w || (b.w === a.w && b.r > a.r) ? b : a), iso: t.sessoes[i].iso }; } return null; }
 export function habito(t, semanas = 8) {
   if (!t || !t.sessoes.length) return null; const de = soma(hoje(), -semanas * 7); let l = t.sessoes.filter(s => s.iso >= de); if (l.length < 6) l = t.sessoes.slice(-24);
   const n = [0, 0, 0, 0, 0, 0, 0]; new Set(l.map(s => s.iso)).forEach(d => n[diaSem(d)]++); const hs = l.filter(s => s.ini).map(s => minutos(hhmm(s.ini))); const dur = mediana(l.map(s => s.dur));

@@ -50,3 +50,9 @@ test('rótulo com erros típicos do leitor de imagem', async () => {
 test('backup não perde metas quando o aparelho novo já tem configuração mais recente', async () => {
   const { mesclaCfg } = await import('../src/lib/db.js'); const r = mesclaCfg({ id: 'metas', upd: 10, treinosSem: 4, k: null }, { id: 'metas', upd: 5, k: 1620, p: 99, treinosSem: 3, hist: [1] }); assert.deepEqual([r.k, r.p, r.treinosSem, r.hist.length], [1620, 99, 4, 1]); const a = mesclaCfg({ upd: 9, fav: { a: 1 } }, { upd: 3, fav: { b: 1 } }); assert.deepEqual(a.fav, { a: 1, b: 1 });
 });
+
+test('senha: abre os dados da pessoa, recusa a errada e a da outra', async () => {
+  const ini = await import('../src/dominio/inicio.js'), cr = await import('../src/lib/cripto.js'); const fecha = async (o, s) => { const sal = crypto.getRandomValues(new Uint8Array(16)), c = await cr.fechaCaixa(JSON.stringify(o), await cr.chaveDeSenha(s, sal, ini.ITER)); const b = new Uint8Array(16 + c.length); b.set(sal); b.set(c, 16); return b; };
+  const A = 'ABCDEFGH2345', B2 = 'ZZZZYYYY9999', arq = { juliana: await fecha({ v: 1, p: 'juliana', perfil: { idade: 30, altura: 165, peso: 60 }, treino: exemploTreino() }, A), rodrigo: await fecha({ v: 1, p: 'rodrigo', perfil: { idade: 40 } }, B2) }; const antes = globalThis.fetch; globalThis.fetch = async u => { const k = String(u).includes('rodrigo') ? 'rodrigo' : 'juliana'; return { ok: true, arrayBuffer: async () => arq[k].buffer.slice(0) }; };
+  try { assert.equal(ini.formataSenha('abcdefgh2345'), 'ABCD-EFGH-2345'); await assert.rejects(() => ini.trazDados('AAAA-BBBB-CCCC'), /Senha errada/); await assert.rejects(() => ini.trazDados('zzzz-yyyy-9999'), /do Rodrigo/); await assert.rejects(() => ini.trazDados('ABCD'), /12 letras/); const o = await ini.leSenha(' abcd efgh 2345 '); assert.equal(o.perfil.peso, 60); assert.ok(o.treino.sessions.length); } finally { globalThis.fetch = antes; }
+});

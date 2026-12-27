@@ -20,6 +20,7 @@ import { Integracoes } from './telas/Integracoes.jsx';
 import { Inicio } from './telas/Inicio.jsx';
 import { FolhaNovo } from './telas/Novo.jsx';
 import { leInicio, aplicaInicio, pronto } from './dominio/inicio.js';
+import { FolhaSenha } from './telas/Senha.jsx';
 import { recebePonte } from './dominio/saude.js';
 import { receitaDoLink } from './dominio/envio.js';
 import { vigia } from './dominio/lembretes.js';
@@ -43,6 +44,7 @@ async function doLink() {
     if (k === 'ponte') { const r = await recebePonte(v); if (pronto()) ir('hoje'); avisar(`Relógio sincronizado: ${r.dias} ${r.dias === 1 ? 'dia' : 'dias'}${r.corpo ? `, ${r.corpo} pesagens` : ''}`); }
     else if (k === 'semponte') { if (pronto()) ir('integracoes', { semponte: 1 }); }
     else if (k === 'inicio') { const o = await leInicio(v); if (o.p !== variante().id) { location.replace(new URL(`../${o.p}/#inicio=${v}`, location.href)); return; } aplicaInicio(o); if (pronto()) avisar('Seus dados foram incluídos'); }
+    else if (k === 's') { N.senha = v; if (pronto()) { if (cfg('inicio').link) avisar('Seus dados já estão aqui'); else abre(FolhaSenha, { auto: v }); } }
     else if (k === 'receita') { const r = await receitaDoLink(v); const x = grava('receitas', { ...r, origem: 'enviada' }); if (pronto()) ir('receita', { id: x.id }); avisar(`Receita "${r.nome}" adicionada`); }
   } catch (e) { avisar(e.message && e.message.length < 90 ? e.message : 'Não consegui abrir este link.'); }
 }

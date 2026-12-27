@@ -10,6 +10,9 @@ Os dois apps de musculação são páginas únicas (HTML, CSS e JavaScript puro)
 - Os apps de treino apagam os caches do endereço quando se atualizam. Por isso os arquivos offline daqui ficam em IndexedDB, não no Cache Storage.
 - Em outro aparelho (computador), o backup do app de treino pode ser importado como cópia.
 
+## 2.1 Primeiro acesso
+Cada pessoa digita uma senha de 12 letras e números, uma vez por aparelho. O app baixa o pacote cifrado dela (`dados.bin`), abre no próprio aparelho e grava perfil, avaliações, dieta, receitas e uma cópia das fichas e do histórico de treino. A cópia do treino só aparece se este navegador não tiver o app de treino; quando tem, vale a leitura ao vivo. Nada que a pessoa já tenha registrado é substituído.
+
 ## 3. Banco de dados
 IndexedDB, um banco por pessoa: `nutricao-juliana` e `nutricao-rodrigo`. Uma loja de documentos (`docs`, chave `coleção|id`, com data de alteração) e uma de arquivos (`blobs`, fotos).
 

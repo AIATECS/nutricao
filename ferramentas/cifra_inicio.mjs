@@ -1,0 +1,6 @@
+// Fecha com senha o que a pessoa já acompanha. Os arquivos de entrada ficam FORA deste repositório; só o resultado cifrado entra.
+// uso: node ferramentas/cifra_inicio.mjs dados.json treino.json SENHA cifrado/pessoa.bin
+import { readFileSync, writeFileSync } from 'node:fs'; import { fechaCaixa, abreCaixa, chaveDeSenha } from '../src/lib/cripto.js';
+const [, , a, t, senha, sai] = process.argv, ITER = 1000000; const o = JSON.parse(readFileSync(a, 'utf8')), tr = JSON.parse(readFileSync(t, 'utf8')); o.treino = Object.fromEntries(['version', 'plans', 'sessions', 'cardio', 'bio', 'modos', 'cardioPlano', 'protocolos', 'cardioMeta'].filter(k => tr[k] != null).map(k => [k, tr[k]]));
+const s = senha.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (s.length !== 12) throw new Error('a senha precisa de 12 letras e números'); const sal = crypto.getRandomValues(new Uint8Array(16)), k = await chaveDeSenha(s, sal, ITER), c = await fechaCaixa(JSON.stringify(o), k); const b = new Uint8Array(16 + c.length); b.set(sal); b.set(c, 16); writeFileSync(sai, b);
+const volta = await abreCaixa(b.slice(16), await chaveDeSenha(s, b.slice(0, 16), ITER)); if (volta !== JSON.stringify(o)) throw new Error('não confere'); console.log(sai, b.length, 'bytes');
