@@ -1,0 +1,93 @@
+{
+ "id": "./",
+ "name": "Nutrição Rodrigo",
+ "short_name": "Nutrição",
+ "description": "Alimentação, treino e evolução corporal",
+ "lang": "pt-BR",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "launch_handler": {
+  "client_mode": "navigate-existing"
+ },
+ "orientation": "any",
+ "background_color": "#061A20",
+ "theme_color": "#061A20",
+ "categories": [
+  "health",
+  "fitness",
+  "food"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Registrar refeição",
+   "short_name": "Refeição",
+   "url": "./?ir=registrar",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Água",
+   "url": "./?ir=agua",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Peso ou bioimpedância",
+   "short_name": "Peso",
+   "url": "./?ir=novabio",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "share_target": {
+  "action": "./receber",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "files": [
+    {
+     "name": "arquivos",
+     "accept": [
+      "image/*",
+      "text/csv",
+      ".csv",
+      "application/json",
+      ".json"
+     ]
+    }
+   ]
+  }
+ }
+}

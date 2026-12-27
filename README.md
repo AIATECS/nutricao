@@ -1,0 +1,20 @@
+# Nutrição
+
+Dois aplicativos individuais de nutrição esportiva e composição corporal, com o mesmo código e dados totalmente separados. Funcionam no navegador, instalam na tela inicial do Android e abrem sem internet.
+
+- Site: `https://aiatecs.github.io/nutricao/`
+- Cada pessoa instala só o seu: `/juliana/` ou `/rodrigo/`
+
+**Nenhum dado pessoal fica neste repositório.** Refeições, metas, avaliações e fotos existem só no aparelho de cada um.
+
+## Como mexer
+
+```
+npm install
+npm test          # contas, trocas, receitas, integração com o treino, ponte Java e JavaScript
+npm run build     # gera docs/, que é o que o GitHub Pages publica
+```
+
+Pastas: `src/dominio` (contas, sem tela), `src/telas` e `src/ui` (interface), `src/lib` (banco local, datas, criptografia), `src/web` (páginas, offline, ícones), `dados` (banco de alimentos), `ponte` (aplicativo Android que lê o Health Connect), `test`.
+
+O desenho completo está em [ARQUITETURA.md](ARQUITETURA.md).

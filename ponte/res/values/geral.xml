@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nome">Ponte Nutrição</string>
+    <color name="topo">#130F28</color>
+    <style name="Tema" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/topo</item><item name="android:colorAccent">#FF8A70</item><item name="android:statusBarColor">@color/topo</item><item name="android:navigationBarColor">@color/topo</item></style>
+</resources>

@@ -1,0 +1,21 @@
+import { useState } from 'preact/hooks';
+import { Bt, Pils, Folha, CampoN, Campo, Tit, Li, Escolha } from '../ui/base.jsx';
+import { abre, fechaE, avisar, volta, ir, usaDados } from '../ui/nav.js';
+import { cfg, setCfg } from '../lib/db.js';
+import { variante } from '../config.js';
+import { idadeDe, imc } from '../dominio/calculos.js';
+import { perfilNumeros } from '../dominio/gasto.js';
+import { fmt, fmtF, lista, media, SEM3, relativo, cap } from '../lib/util.js';
+
+export function EditaPerfil() {
+  const p = cfg('perfil'), v = variante(), n = perfilNumeros(), pr = cfg('prefs'), m = cfg('metas'); const [a, setA] = useState({ sexo: p.sexo || v.sexo, nasc: p.nasc || '', idade: idadeDe(p), altura: p.altura, peso: p.peso || n.peso, objetivo: p.objetivo || '', prioridade: p.prioridade || [], preservar: p.preservar || '', obs: p.obs || '', pesoMin: p.pesoMin, pesoMax: p.pesoMax }), [dias, setD] = useState(pr.diasTreino || []), s = k => x => setA(o => ({ ...o, [k]: x }));
+  return <Folha t="Perfil" alta rodape={<Bt pri onClick={() => { setCfg('perfil', { ...p, ...a, nasc: a.nasc || null, idadeEm: a.idade !== idadeDe(p) || !p.idadeEm ? new Date().getFullYear() : p.idadeEm, idade: a.idade !== idadeDe(p) || !p.idade ? a.idade : p.idade }); setCfg('prefs', { ...pr, diasTreino: dias }); fechaE(1, () => avisar('Perfil salvo')); }}>Salvar perfil</Bt>}><div class="e16"><div class="gr2"><Campo rot="Nascimento" tipo="date" val={a.nasc} on={s('nasc')} />{!a.nasc && <CampoN rot="ou só a idade" val={a.idade} on={s('idade')} />}<CampoN rot="Altura" suf="cm" val={a.altura} on={s('altura')} /><CampoN rot="Peso" suf="kg" val={a.peso} on={s('peso')} dica={n.pesoEm ? `Vale a última pesagem, de ${relativo(n.pesoEm)}: ${fmtF(n.peso)} kg` : ''} /></div>
+    <Escolha rot="Sexo para as fórmulas" val={a.sexo} on={s('sexo')} ops={[['F', 'Feminino'], ['M', 'Masculino']]} /><Campo rot="Objetivo" area val={a.objetivo} on={s('objetivo')} /><div><span class="rot">Músculos em prioridade</span><Pils multi ops={v.musculos} val={a.prioridade} on={s('prioridade')} /></div><Campo rot="Quero preservar" val={a.preservar} on={s('preservar')} /><div><span class="rot">Dias em que costuma treinar</span><Pils multi ops={SEM3.map((x, i) => [i, x])} val={dias} on={setD} /><p class="t3 mn" style="margin-top:8px">Define o plano e a meta dos dias que ainda não chegaram.</p></div><div class="gr2"><CampoN rot="Faixa de peso, de" suf="kg" val={a.pesoMin} on={s('pesoMin')} /><CampoN rot="até" suf="kg" val={a.pesoMax} on={s('pesoMax')} /></div><Campo rot="Observações" area val={a.obs} on={s('obs')} placeholder="Alergias, intolerâncias, rotina" /></div></Folha>;
+  void m;
+}
+export function Perfil() {
+  usaDados(); const p = cfg('perfil'), n = perfilNumeros(), v = variante(), m = cfg('metas'), ob = cfg('objetivos'), pr = cfg('prefs');
+  return <div class="app"><Tit t="Perfil" volta={volta} /><div class="estreita"><div class="nu" style="font-size:34px;margin-bottom:8px">{v.nome}</div><p class="t2">{[n.idade && fmt(n.idade) + ' anos', n.altura && fmtF(n.altura / 100, 2) + ' m', n.peso && fmtF(n.peso) + ' kg', n.peso && n.altura && 'IMC ' + fmtF(imc(n.peso, n.altura))].filter(Boolean).join(', ') || 'Complete seus dados'}</p>
+    <div class="pan" style="margin-top:20px"><div class="e12">{[['Objetivo', p.objetivo], ['Prioridade', lista((p.prioridade || []).map(x => x.toLowerCase()))], ['Preservar', p.preservar], ['Faixa de peso', p.pesoMin && p.pesoMax ? `${fmt(p.pesoMin, 1)} a ${fmt(p.pesoMax, 1)} kg` : ''], ['Musculação', m.treinosSem ? `${m.treinosMin && m.treinosMin !== m.treinosSem ? m.treinosMin + ' a ' : ''}${m.treinosSem} vezes por semana` : ''], ['Dias habituais', lista((pr.diasTreino || []).map(d => SEM3[d]))], ['Meta de corpo', [ob.peso && fmtF(ob.peso) + ' kg', ob.pg && fmtF(ob.pg) + '% de gordura'].filter(Boolean).join(' com ')], ['Observações', p.obs]].filter(x => x[1]).map(([t, x]) => <div key={t}><div class="t2 mn">{t}</div><div style="margin-top:2px">{cap(x)}</div></div>)}</div></div><Bt pri lar style="margin-top:18px" onClick={() => abre(EditaPerfil, {})}>Editar perfil</Bt><div class="pan fl" style="margin-top:18px"><Li i="alvo" t="Metas de alimentação" onClick={() => ir('metas')} /><Li i="balanca" t="Metas de corpo e cenários" onClick={() => ir('evolucao', { aba: 'corpo', sub: 'cenarios' })} /></div></div></div>;
+}
+void media;

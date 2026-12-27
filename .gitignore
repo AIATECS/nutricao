@@ -1,0 +1,6 @@
+node_modules/
+publico/
+*.jks
+*.keystore
+__pycache__/
+ponte/ponte.apk

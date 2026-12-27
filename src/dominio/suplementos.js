@@ -1,0 +1,18 @@
+import { get, todos, muda } from '../lib/db.js';
+import { hoje, soma, diaSem, num } from '../lib/util.js';
+import { mudaDia } from './dias.js';
+
+export const FREQ = { dia: 'Todos os dias', treino: 'Só em dias de treino', semana: 'Dias escolhidos' };
+export const vezesDia = s => Math.max(1, (s.horas || []).length);
+// média por dia em gramas (ou na unidade do suplemento)
+export function doseDia(s) { const d = num(s.dose) * vezesDia(s); return s.freq === 'semana' ? d * (s.dias || []).length / 7 : s.freq === 'treino' ? d * 4 / 7 : d; }
+export const custoDose = s => s.preco && s.embalagem && s.dose ? s.preco / s.embalagem * s.dose : null;
+export const protDose = s => s.prot100 ? s.dose * s.prot100 / 100 : null;      // gramas de proteína na dose (≠ gramas de pó)
+export const custoGProt = s => s.preco && s.embalagem && s.prot100 ? s.preco / (s.embalagem * s.prot100 / 100) : null;
+export function termina(s) { const d = doseDia(s); return s.resta > 0 && d ? soma(hoje(), Math.floor(s.resta / d)) : null; }
+export function deHoje(d, tipo) { return todos('supl').filter(s => s.ativo !== false && (s.freq === 'treino' ? tipo === 'treino' : s.freq === 'semana' ? (s.dias || []).includes(diaSem(d)) : true)); }
+export function toma(d, s, i, feito) {
+  const ch = s.id + '_' + i; mudaDia(d, a => { a.supl = { ...(a.supl || {}) }; if (feito) a.supl[ch] = Date.now(); else delete a.supl[ch]; });
+  if (s.resta != null) muda('supl', s.id, x => { x.resta = Math.max(0, num(x.resta) + (feito ? -1 : 1) * num(x.dose)); });
+}
+export const tomado = (d, s, i) => !!((get('dias', d) || {}).supl || {})[s.id + '_' + i];

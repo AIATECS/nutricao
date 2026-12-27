@@ -1,0 +1,22 @@
+{
+ "name": "nutricao",
+ "version": "1.0.0",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "build": "node build.mjs",
+  "test": "node --test test/dominio.test.mjs test/ponte.test.mjs"
+ },
+ "dependencies": {
+  "@fontsource-variable/mona-sans": "^6.0.0",
+  "@tesseract.js-data/por": "^1.0.0",
+  "@zxing/library": "^0.21.3",
+  "esbuild": "^0.28.2",
+  "fflate": "^0.8.4",
+  "jspdf": "^4.2.1",
+  "preact": "^11.3.0",
+  "tesseract.js": "^7.0.0",
+  "tesseract.js-core": "^7.0.0"
+ },
+ "description": "Nutrição, treino e evolução corporal: dois apps individuais com a mesma base de código"
+}

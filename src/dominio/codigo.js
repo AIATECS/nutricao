@@ -1,0 +1,18 @@
+// Código de barras: leitor nativo do Android quando existe; senão, a biblioteca ZXing (carregada só na hora)
+const FORM = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+export const temCamera = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+async function nativo() { if (!('BarcodeDetector' in globalThis)) return null; try { const s = await BarcodeDetector.getSupportedFormats(); return s.includes('ean_13') ? new BarcodeDetector({ formats: FORM.filter(f => s.includes(f)) }) : null; } catch { return null; } }
+const zxing = () => import(new URL('../core/zxing.js', document.baseURI).href);
+// dígito verificador do EAN/UPC: evita aceitar leitura errada
+export function eanOk(c) { if (!/^(\d{8}|\d{12,14})$/.test(c)) return false; const d = [...c].map(Number), v = d.pop(); const s = d.reverse().reduce((a, x, i) => a + x * (i % 2 ? 1 : 3), 0); return (10 - s % 10) % 10 === v; }
+export async function abreLeitor(video, aoLer) {
+  const det = await nativo(); const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); video.srcObject = st; await video.play(); let vivo = true; const para = () => { vivo = false; st.getTracks().forEach(t => t.stop()); }; let z = null; if (!det) z = await zxing(); const cv = document.createElement('canvas');
+  const passo = async () => { if (!vivo) return; try { let c = null; if (det) { const r = await det.detect(video); c = r[0] && r[0].rawValue; } else if (video.videoWidth) { cv.width = video.videoWidth; cv.height = video.videoHeight; cv.getContext('2d', { willReadFrequently: true }).drawImage(video, 0, 0); c = z.leCanvas(cv); } if (c && eanOk(c) && vivo) { para(); navigator.vibrate && navigator.vibrate(40); return aoLer(c); } } catch { /* quadro sem código */ } setTimeout(passo, det ? 120 : 260); };
+  passo(); return para;
+}
+export async function leCodigoDeFoto(arq) { const im = await createImageBitmap(arq); const det = await nativo(); if (det) { const r = await det.detect(im); if (r[0]) return r[0].rawValue; } const esc = Math.min(1, 1600 / im.width), cv = document.createElement('canvas'); cv.width = im.width * esc; cv.height = im.height * esc; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); const z = await zxing(); return z.leCanvas(cv); }
+// Open Food Facts: base aberta e gratuita. Devolve um rascunho para a pessoa conferir.
+export async function buscaOFF(cod) {
+  const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${cod}.json?fields=product_name,product_name_pt,brands,nutriments,quantity,serving_quantity`); if (r.status === 404) return null; if (!r.ok) throw new Error('rede'); const j = await r.json(); return deOFF(j);
+}
+export function deOFF(j) { const p = j && j.product, n = p && p.nutriments; if (!p || !j.status || !n) return null; const v = k => n[k + '_100g'] == null || isNaN(+n[k + '_100g']) ? null : +n[k + '_100g']; const kc = v('energy-kcal') ?? (v('energy') != null ? v('energy') / 4.184 : null); const nome = (p.product_name_pt || p.product_name || '').trim(); if (!nome && kc == null) return null; const na = v('sodium'); const emb = String(p.quantity || '').match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)\b/i); const fat = emb ? { kg: 1000, g: 1, ml: 1, l: 1000 }[emb[2].toLowerCase()] : 0; return { n: nome, m: (p.brands || '').split(',')[0].trim(), k: kc, p: v('proteins'), c: v('carbohydrates'), g: v('fat'), f: v('fiber'), na: na == null ? null : na * 1000, porcao: +p.serving_quantity || null, base: '100', e: fat ? ['embalagem', +emb[1].replace(',', '.') * fat] : undefined, fonte: 'Open Food Facts', un: emb && /l$/i.test(emb[2]) ? 'ml' : 'g' }; }

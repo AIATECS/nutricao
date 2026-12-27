@@ -1,0 +1,33 @@
+// Folhas curtas da tela inicial: água, passos, tipo de dia e gasto
+import { useState } from 'preact/hooks';
+import { I, Bt, Ic, Folha, Passo, Campo, CampoN, Barra, Pil } from '../ui/base.jsx';
+import { abre, avisar, fechaE, ir, usaDados } from '../ui/nav.js';
+import { dia, bebe, mudaDia, metaDia, tipoDia, TIPOS_DIA, planos, copiaDia, planoDoDia } from '../dominio/dias.js';
+import { get, cfg, setCfg, grava } from '../lib/db.js';
+import { aguaDia, consumida } from '../dominio/nutri.js';
+import { gastoDia } from '../dominio/gasto.js';
+import { setSaude, ultimaSinc } from '../dominio/saude.js';
+import { hoje, soma, fmt, fmtF, hhmm, plural, relativo, longa, iso, clone } from '../lib/util.js';
+
+export function FolhaAgua({ d }) {
+  usaDados(); const a = dia(d), m = metaDia(d), t = aguaDia(a), s = get('saude', d) || {}; const [ml, setMl] = useState(400); const copos = cfg('prefs').copos || [200, 300, 500]; const add = v => { bebe(d, v); avisar(`+${fmt(v)} ml`); };
+  return <Folha t="Água" rodape={<Bt pri onClick={() => add(ml)}>Adicionar {fmt(ml)} ml</Bt>}><div class="cen"><div class="nu" style="font-size:54px">{fmtF(t / 1000, 2)}</div><p class="t2 pq" style="margin:8px 0 16px">litros{m.agua ? `, meta de ${fmtF(m.agua / 1000)} L` : ''}</p><Barra v={t} max={m.agua || 2000} cor="var(--agua)" alt={8} /></div><div class="fx g8" style="margin:22px 0 16px;justify-content:center">{copos.map(v => <Bt key={v} pe onClick={() => add(v)}>{v} ml</Bt>)}</div><div class="fx" style="justify-content:center"><Passo val={ml} on={setMl} passo={50} min={50} rot="Mililitros" /></div>
+    {a.agua.length > 0 && <div style="margin-top:22px"><h3>Registros</h3>{[...a.agua].reverse().map(x => <div class="li" key={x.id} style="min-height:44px;padding:4px 0"><span class="cr tab">{hhmm(x.t)}</span><span class="ft tab">{fmt(x.ml)} ml</span><Ic n="x" rot="Apagar este registro" pe sem onClick={() => mudaDia(d, y => { y.agua = y.agua.filter(z => z.id !== x.id); y.fora = [...(y.fora || []), x.id]; })} /></div>)}</div>}
+    {s.aguaSaude > 0 && <div class="av" style="margin-top:14px">O Samsung Health tem {fmt(s.aguaSaude)} ml neste dia. {t < s.aguaSaude ? <button class="lk" onClick={() => { bebe(d, Math.round(s.aguaSaude - t)); }}>Trazer a diferença</button> : 'Já está coberto aqui, então não somei.'}</div>}</Folha>;
+}
+export function FolhaPassos({ d }) {
+  usaDados(); const s = get('saude', d) || {}, m = cfg('metas'); const [v, setV] = useState(s.passos || null), [mt, setMt] = useState(m.passos || null); const u = ultimaSinc();
+  return <Folha t="Passos" rodape={<Bt pri onClick={() => { if (v !== s.passos) setSaude(d, { passos: v || null, passosManual: true }); if (mt !== m.passos) setCfg('metas', { ...m, passos: mt || null }); fechaE(1, () => avisar('Passos salvos')); }}>Salvar</Bt>}><p class="t2 pq" style="margin-bottom:16px">{u ? `Última sincronização com o relógio ${relativo(iso(u))}, às ${hhmm(u)}.` : 'Com o relógio sincronizado, este número entra sozinho.'}</p><div class="gr2"><CampoN rot={d === hoje() ? 'Passos hoje' : 'Passos no dia'} val={v} on={setV} /><CampoN rot="Meta por dia" val={mt} on={setMt} /></div><button class="lk" style="margin-top:14px" onClick={() => ir('integracoes')}>Relógio e Samsung Health</button></Folha>;
+}
+export function FolhaTipoDia({ d }) {
+  usaDados(); const t = tipoDia(d), r = get('dias', d), ps = planos().filter(p => (p.refeicoes || []).length), at = planoDoDia(d); const poe = x => mudaDia(d, a => { a.tipo = a.tipo === x && r && r.tipo ? null : x; a.planoId = null; }); const temOnt = (get('dias', soma(d, -1)) || { refs: [] }).refs.some(consumida), tem = dia(d).refs.some(consumida);
+  return <Folha t={d === hoje() ? 'Hoje' : longa(d)}><h3>Tipo de dia</h3><p class="t2 pq" style="margin:4px 0 12px">Define o plano e as metas que valem. Sem escolher, eu decido pelo treino registrado e pelos seus dias habituais.</p><div class="fx qb g8">{Object.entries(TIPOS_DIA).map(([k, n]) => <Pil key={k} on={t === k} onClick={() => poe(k)}>{n}</Pil>)}</div>
+    {ps.length > 1 && <><h3 style="margin:22px 0 10px">Plano do dia</h3><div class="fx qb g8">{ps.map(p => <Pil key={p.id} on={at && at.id === p.id} onClick={() => mudaDia(d, a => { a.planoId = p.id; })}>{p.nome}</Pil>)}</div></>}
+    <h3 style="margin:22px 0 4px">Copiar</h3>{temOnt && <button class="li" onClick={() => { const n = copiaDia(soma(d, -1), d); fechaE(1, () => avisar(`${plural(n, 'refeição copiada', 'refeições copiadas')} para confirmar`)); }}><I n="copia" /><span class="cr ft">Trazer as refeições do dia anterior</span></button>}{tem && <button class="li" onClick={() => { const n = copiaDia(d, soma(d, 1)); fechaE(1, () => avisar(`${plural(n, 'refeição copiada', 'refeições copiadas')} para ${relativo(soma(d, 1))}`)); }}><I n="copia" /><span class="cr ft">Repetir este dia {d === hoje() ? 'amanhã' : 'no dia seguinte'}</span></button>}{!temOnt && !tem && <p class="t2 pq">Quando houver refeições registradas, dá para repetir o dia inteiro por aqui.</p>}
+    {tem && <button class="li" onClick={() => { ir('plano', { aba: 'dieta', doDia: d }); }}><I n="plano" /><span class="cr ft">Salvar este dia como plano</span></button>}</Folha>;
+}
+export function FolhaGasto({ d }) {
+  usaDados(); const g = gastoDia(d), pr = cfg('prefs'), s = get('saude', d) || {}; if (!g) return <Folha t="Gasto do dia"><p class="t2">Falta o seu peso para estimar.</p></Folha>;
+  return <Folha t="Gasto do dia"><div class="nu" style="font-size:46px">{fmt(g.total)}<span class="t2" style="font-size:15px;letter-spacing:0;font-stretch:100%;font-weight:450"> kcal, estimativa</span></div><div style="margin-top:16px">{g.partes.map(([n, v, o], i) => <div class="li" key={i} style="min-height:44px;padding:9px 0"><span class="cr">{n}{o && <span class="t3 mn" style="display:block">{o}</span>}</span><span class="ft tab">{fmt(v)}</span></div>)}</div><div class="av" style="margin-top:14px"><b>Sem contar duas vezes.</b> <span class="t2">Quando o mesmo treino está no app de musculação e no relógio, ele entra uma vez só. Do exercício eu desconto o que o corpo gastaria parado, e os passos do cardio não são somados de novo.</span></div>{s.kcalAtivas > 0 && <div style="margin-top:14px"><span class="rot">De onde vem o gasto com atividade</span><div class="fx qb g8"><Pil on={pr.fonteGasto !== 'relogio'} onClick={() => setCfg('prefs', { ...pr, fonteGasto: 'conta' })}>Conta do app</Pil><Pil on={pr.fonteGasto === 'relogio'} onClick={() => setCfg('prefs', { ...pr, fonteGasto: 'relogio' })}>Calorias ativas do relógio</Pil></div></div>}<button class="lk" style="margin-top:12px" onClick={() => ir('calculadoras')}>Ver fórmulas</button></Folha>;
+}
+void abre; void Campo; void grava; void clone;
