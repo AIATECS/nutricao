@@ -3,7 +3,7 @@
 import { get, grava, cfg, setCfg, todos, apaga } from '../lib/db.js';
 import { desempacota } from './envio.js';
 import { alimento } from './alimentos.js';
-import { ZERO, novoItem } from './nutri.js';
+import { ZERO, novoItem, semQtd } from './nutri.js';
 import { incompletos } from './receitas.js';
 import { uid, iso, semAc } from '../lib/util.js';
 import { treino, habito, importaCopia, atualiza } from './treino.js';
@@ -25,8 +25,9 @@ const destranca = async (b, s) => { const k = await chaveDeSenha(s, b.slice(0, 1
 let chaveLida = null;
 // a chave fica neste aparelho para a próxima atualização não pedir a senha de novo; não entra no backup
 const guardaChave = () => { if (chaveLida && chaveLida.p === variante().id) setCfg('pacote', { k: chaveLida.k, sal: chaveLida.sal }); chaveLida = null; };
+export const jaTemDieta = () => (cfg('inicio').versao || 1) > 1;
 export const novidade = () => { const i = cfg('inicio'); return !!i.link && (i.versao || 1) < (PACOTES[variante().id] || 1); };
-export async function atualizaPacote() { const c = cfg('pacote'); if (!c.k) return null; try { const b = await pacote(variante().id); if (b64u(b.slice(0, 16)) !== c.sal) return null; return aplicaInicio(JSON.parse(await abreCaixa(b.slice(16), deB64u(c.k)))); } catch { return null; } }
+export async function atualizaPacote() { const c = cfg('pacote'); if (!c.k) return null; try { const b = await pacote(variante().id); if (b64u(b.slice(0, 16)) !== c.sal) return null; const o = JSON.parse(await abreCaixa(b.slice(16), deB64u(c.k))); if ((o.versao || 1) <= (cfg('inicio').versao || 1)) return null; const r = aplicaInicio(o); return { ...r, nota: o.nota || '' }; } catch { return null; } }
 export async function leSenha(texto) {
   const l = codLongo(texto); if (l) { try { return await leInicio(l); } catch { throw new Error('O código chegou incompleto. Copie de novo, do começo ao fim.'); } }
   const s = limpaSenha(texto), eu = variante().id, outro = eu === 'juliana' ? 'rodrigo' : 'juliana'; if (s.length !== 12) throw new Error('A senha tem 12 letras e números.');
@@ -43,11 +44,21 @@ export function montaItem(x) {
 }
 // rascunho em que ninguém mexeu: pode dar lugar à dieta de verdade
 const intocado = p => !!p.rascunho && !(p.refeicoes || []).some(m => (m.itens || []).some(i => i.g > 0));
+const montaRef = m => ({ nome: m.n, hora: m.h, itens: m.i.map(montaItem), alts: (m.a || []).map(a => ({ id: uid(), nome: a.n, itens: a.i.map(montaItem) })) });
+const marcaI = l => (l || []).map(i => [i.ref, i.n, i.q || 0, i.u, i.fx || 0, i.av ? 1 : 0]);
+const marcaRef = m => JSON.stringify([m.nome, m.hora, marcaI(m.itens), (m.alts || []).map(a => marcaI(a.itens))]);
+// atualização de uma dieta que já está no aparelho: refeição em que a pessoa não mexeu recebe a versão nova; a que ela mudou fica como está, só completa o que estava sem quantidade
+function juntaDieta(at, p, ant, r) {
+  const novas = p.refs.map(m => ({ k: semAc(m.de || m.n), novo: montaRef(m) })), velhas = new Map(((ant && ant.refs) || []).map(m => [semAc(m.n), marcaRef(montaRef(m))])); const usadas = new Set(), out = [];
+  (at.refeicoes || []).forEach(m => { const k = semAc(m.nome), n = novas.find(x => x.k === k), igual = marcaRef(m) === (m.pk || velhas.get(k));
+    if (n) { usadas.add(n); if (igual) out.push({ ...n.novo, id: m.id, pk: marcaRef(n.novo) }); else { r.mantidas = (r.mantidas || 0) + 1; const enche = l => (l || []).map(i => { const x = semQtd(i) && n.novo.itens.find(y => y.ref === i.ref && y.g > 0); return x ? { ...x, id: i.id } : i; }); out.push({ ...m, itens: enche(m.itens) }); } } else if (!(igual && velhas.has(k))) out.push(m); });
+  novas.filter(n => !usadas.has(n) && !velhas.has(n.k)).forEach(n => out.push({ ...n.novo, id: uid(), pk: marcaRef(n.novo) })); out.sort((a, b) => a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0); grava('planos', { ...at, refeicoes: out }); r.planos++;
+}
 function aplicaDieta(o, r) {
-  const ex = todos('planos'), tipos = new Set(o.planos.map(p => p.tipo)); ex.filter(p => !tipos.has(p.tipo) && String(p.id).startsWith('ini_') && intocado(p)).forEach(p => apaga('planos', p.id));
-  o.planos.forEach((p, i) => { const at = ex.find(x => x.tipo === p.tipo), ids = {}; ((at && at.refeicoes) || []).forEach(m => { ids[semAc(m.nome)] = m.id; });
+  const ex = todos('planos'), daqui = cfg('inicio').versao || 1, tipos = new Set(o.planos.map(p => p.tipo)); if (o.versao <= daqui) return; ex.filter(p => !tipos.has(p.tipo) && String(p.id).startsWith('ini_') && intocado(p)).forEach(p => apaga('planos', p.id));
+  o.planos.forEach((p, i) => { const at = ex.find(x => x.tipo === p.tipo), ids = {}; if (at && daqui > 1) return juntaDieta(at, p, (o.anterior || []).find(x => x.tipo === p.tipo), r); ((at && at.refeicoes) || []).forEach(m => { ids[semAc(m.nome)] = m.id; });
     if (at && !intocado(at)) { grava('planos', { ...at, id: uid(), tipo: 'especial', nome: `${at.nome} (anterior)`, ordem: 50 + i }); r.guardado = (r.guardado || 0) + 1; }
-    grava('planos', { id: at ? at.id : 'ini_' + p.tipo, tipo: p.tipo, nome: p.nome, ordem: i, rascunho: false, refeicoes: p.refs.map(m => ({ id: ids[semAc(m.n)] || uid(), nome: m.n, hora: m.h, itens: m.i.map(montaItem), alts: (m.a || []).map(a => ({ id: uid(), nome: a.n, itens: a.i.map(montaItem) })) })) }); r.planos++; });
+    grava('planos', { id: at ? at.id : 'ini_' + p.tipo, tipo: p.tipo, nome: p.nome, ordem: i, rascunho: false, refeicoes: p.refs.map(m => { const n = montaRef(m); return { ...n, id: ids[semAc(m.n)] || uid(), pk: marcaRef(n) }; }) }); r.planos++; });
 }
 export async function leInicio(cod) { const o = await desempacota(cod); if (!o || o.v !== 1 || !o.p) throw new Error('Este link não é de um primeiro acesso.'); return o; }
 export function aplicaInicio(o) {
@@ -59,7 +70,7 @@ export function aplicaInicio(o) {
   if (o.versao > 1 && o.planos) aplicaDieta(o, r); else if (!todos('planos').length) (o.planos || []).forEach((p, i) => { grava('planos', { id: 'ini_' + p.tipo, tipo: p.tipo, nome: p.nome, ordem: i, rascunho: true, refeicoes: p.refs.map(([nome, hora, itens]) => ({ id: uid(), nome, hora, alts: [], itens: (itens || []).map(ref => ref.startsWith('r_') ? { id: uid(), ref: 'r_ini_' + ref.slice(2), n: (o.receitas.find(x => x.id === ref.slice(2)) || {}).nome, q: 0, u: 'g', g: 0, v: ZERO() } : vazio([ref])) })) }, { silencioso: true }); r.planos++; });
   // treino do dia em que o pacote foi feito: só aparece se este navegador não tiver o app de treino
   if (o.treino) { try { importaCopia(JSON.stringify(o.treino)); r.treino = 1; } catch { /* segue sem ele */ } } atualiza(variante().treino.chave);
-  aprendeDias(); setCfg('inicio', { ...cfg('inicio'), link: Date.now(), resumo: r, versao: o.versao || 1 }); return r;
+  aprendeDias(); setCfg('inicio', { ...cfg('inicio'), link: Date.now(), resumo: r, versao: Math.max(o.versao || 1, cfg('inicio').versao || 1) }); return r;
 }
 // dias de treino habituais, tirados do próprio app de musculação
 export function aprendeDias() { const pr = cfg('prefs'); if (pr.diasTreino && pr.diasTreino.length) return; const h = habito(treino(), 12); if (!h) return; const n = cfg('metas').treinosSem || 4; const d = h.dias.map((q, i) => [q, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]).sort(); if (d.length >= 2) setCfg('prefs', { diasTreino: d }); }
