@@ -4,6 +4,11 @@ on:
     branches: [teste-ponte]
 permissions:
   contents: write
+concurrency:
+  group: ponte
+  cancel-in-progress: true
+env:
+  ANDROID_AVD_HOME: /home/runner/.android/avd
 jobs:
   emulador:
     runs-on: ubuntu-latest
@@ -22,12 +27,13 @@ jobs:
           SM=$ANDROID_HOME/cmdline-tools/latest/bin
           yes | $SM/sdkmanager --licenses > /dev/null || true
           $SM/sdkmanager --install "emulator" "platform-tools" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
-          echo no | $SM/avdmanager create avd -n t -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_6 --force
+          mkdir -p $ANDROID_AVD_HOME; echo no | $SM/avdmanager create avd -n t -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_6 --force
+          $ANDROID_HOME/emulator/emulator -list-avds | grep -qx t
       - name: Roda
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH; mkdir -p resultado
           nohup emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 4 > resultado/emulador.txt 2>&1 &
-          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
           python3 ci/roda.py
       - name: Guarda o resultado
         if: always()
