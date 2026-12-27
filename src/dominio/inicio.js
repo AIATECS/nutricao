@@ -7,6 +7,7 @@ import { ZERO, novoItem, semQtd } from './nutri.js';
 import { incompletos } from './receitas.js';
 import { uid, iso, semAc } from '../lib/util.js';
 import { treino, habito, importaCopia, atualiza } from './treino.js';
+import { recalculaReceita } from './dias.js';
 import { abreCaixa, chaveDeSenha, b64u, deB64u } from '../lib/cripto.js';
 import { variante } from '../config.js';
 
@@ -40,7 +41,7 @@ export async function trazDados(texto) { const o = await leSenha(texto); if (o.p
 export function montaItem(x) {
   if (typeof x === 'string') return x.startsWith('r_') ? { id: uid(), ref: 'r_ini_' + x.slice(2), n: (get('receitas', 'ini_' + x.slice(2)) || {}).nome, q: 0, u: 'g', g: 0, v: ZERO() } : vazio([x]);
   const ref = x.r && x.r.startsWith('r_') ? 'r_ini_' + x.r.slice(2) : x.r || null, f = ref && alimento(ref); const it = f && x.q > 0 ? novoItem(ref, x.q, x.u) : { ...vazio([ref, x.n]), u: x.u || 'g' }; if (!f && x.q > 0) { it.q = x.q; it.g = x.q; }
-  if (x.n) it.n = x.n; if (x.fx) it.fx = x.fx; if (x.av) it.av = true; const rec = ref && ref.startsWith('r_') ? get('receitas', ref.slice(2)) : null; if (x.v && !(rec && rec.itens.length && !incompletos(rec).length)) { it.v = { ...ZERO(), ...x.v }; it.est = true; } return it;
+  if (x.n) it.n = x.n; if (x.fx) it.fx = x.fx; if (x.av) it.av = true; if (x.sp) it.sp = x.sp; const rec = ref && ref.startsWith('r_') ? get('receitas', ref.slice(2)) : null; if (x.v && !(rec && rec.itens.length && !incompletos(rec).length)) { it.v = { ...ZERO(), ...x.v }; it.est = true; } return it;
 }
 // rascunho em que ninguém mexeu: pode dar lugar à dieta de verdade
 const intocado = p => !!p.rascunho && !(p.refeicoes || []).some(m => (m.itens || []).some(i => i.g > 0));
@@ -48,15 +49,19 @@ const montaRef = m => ({ nome: m.n, hora: m.h, itens: m.i.map(montaItem), alts: 
 const marcaI = l => (l || []).map(i => [i.ref, i.n, i.q || 0, i.u, i.fx || 0, i.av ? 1 : 0]);
 const marcaRef = m => JSON.stringify([m.nome, m.hora, marcaI(m.itens), (m.alts || []).map(a => marcaI(a.itens))]);
 // atualização de uma dieta que já está no aparelho: refeição em que a pessoa não mexeu recebe a versão nova; a que ela mudou fica como está, só completa o que estava sem quantidade
-function juntaDieta(at, p, ant, r) {
-  const novas = p.refs.map(m => ({ k: semAc(m.de || m.n), novo: montaRef(m) })), velhas = new Map(((ant && ant.refs) || []).map(m => [semAc(m.n), marcaRef(montaRef(m))])); const usadas = new Set(), out = [];
-  (at.refeicoes || []).forEach(m => { const k = semAc(m.nome), n = novas.find(x => x.k === k), igual = marcaRef(m) === (m.pk || velhas.get(k));
-    if (n) { usadas.add(n); if (igual) out.push({ ...n.novo, id: m.id, pk: marcaRef(n.novo) }); else { r.mantidas = (r.mantidas || 0) + 1; const enche = l => (l || []).map(i => { const x = semQtd(i) && n.novo.itens.find(y => y.ref === i.ref && y.g > 0); return x ? { ...x, id: i.id } : i; }); out.push({ ...m, itens: enche(m.itens) }); } } else if (!(igual && velhas.has(k))) out.push(m); });
-  novas.filter(n => !usadas.has(n) && !velhas.has(n.k)).forEach(n => out.push({ ...n.novo, id: uid(), pk: marcaRef(n.novo) })); out.sort((a, b) => a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0); grava('planos', { ...at, refeicoes: out }); r.planos++;
+const idI = i => i.ref || semAc(i.n);
+function juntaDieta(at, p, ants, r) {
+  const novas = p.refs.map(m => ({ k: semAc(m.n), de: m.de ? semAc(m.de) : null, novo: montaRef(m) })), velhas = new Map();
+  ants.forEach(ant => ant && ant.refs.forEach(m => { const k = semAc(m.n), x = velhas.get(k) || { sigs: new Set(), ids: new Set() }, w = montaRef(m); x.sigs.add(marcaRef(w)); w.itens.forEach(i => x.ids.add(idI(i))); velhas.set(k, x); })); const usadas = new Set(), out = [];
+  (at.refeicoes || []).forEach(m => { const k = semAc(m.nome), n = novas.find(x => x.k === k || x.de === k), v = velhas.get(k), sig = marcaRef(m), igual = m.pk ? sig === m.pk : !!v && v.sigs.has(sig);
+    if (!n) { if (!(igual && v)) out.push(m); return; } usadas.add(n); if (igual) return out.push({ ...n.novo, id: m.id, pk: marcaRef(n.novo) });
+    // ela mexeu: completa o que estava sem quantidade e acrescenta só o que é novidade nesta versão
+    r.mantidas = (r.mantidas || 0) + 1; const itens = (m.itens || []).map(i => { const x = semQtd(i) && n.novo.itens.find(y => idI(y) === idI(i) && y.g > 0); return x ? { ...x, id: i.id } : i; }), tem = new Set(itens.map(idI)); out.push({ ...m, itens: [...itens, ...n.novo.itens.filter(i => !tem.has(idI(i)) && !(v && v.ids.has(idI(i))))] }); });
+  novas.filter(n => !usadas.has(n) && !velhas.has(n.k) && !velhas.has(n.de)).forEach(n => out.push({ ...n.novo, id: uid(), pk: marcaRef(n.novo) })); out.sort((a, b) => a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0); grava('planos', { ...at, refeicoes: out }); r.planos++;
 }
 function aplicaDieta(o, r) {
   const ex = todos('planos'), daqui = cfg('inicio').versao || 1, tipos = new Set(o.planos.map(p => p.tipo)); if (o.versao <= daqui) return; ex.filter(p => !tipos.has(p.tipo) && String(p.id).startsWith('ini_') && intocado(p)).forEach(p => apaga('planos', p.id));
-  o.planos.forEach((p, i) => { const at = ex.find(x => x.tipo === p.tipo), ids = {}; if (at && daqui > 1) return juntaDieta(at, p, (o.anterior || []).find(x => x.tipo === p.tipo), r); ((at && at.refeicoes) || []).forEach(m => { ids[semAc(m.nome)] = m.id; });
+  o.planos.forEach((p, i) => { const at = ex.find(x => x.tipo === p.tipo), ids = {}; if (at && daqui > 1) return juntaDieta(at, p, (o.anteriores || []).map(v => v.find(x => x.tipo === p.tipo)), r); ((at && at.refeicoes) || []).forEach(m => { ids[semAc(m.nome)] = m.id; });
     if (at && !intocado(at)) { grava('planos', { ...at, id: uid(), tipo: 'especial', nome: `${at.nome} (anterior)`, ordem: 50 + i }); r.guardado = (r.guardado || 0) + 1; }
     grava('planos', { id: at ? at.id : 'ini_' + p.tipo, tipo: p.tipo, nome: p.nome, ordem: i, rascunho: false, refeicoes: p.refs.map(m => { const n = montaRef(m); return { ...n, id: ids[semAc(m.n)] || uid(), pk: marcaRef(n) }; }) }); r.planos++; });
 }
@@ -67,7 +72,9 @@ export function aplicaInicio(o) {
   (o.bio || []).forEach(b => { const id = 'ini_' + b.ts; if (get('bio', id)) return; grava('bio', { id, fonte: 'inicio', ...b }, { silencioso: true }); r.bio++; });
   if (o.fav) { const a = cfg('alim', { fav: {} }); const fav = { ...a.fav }; o.fav.forEach(i => { if (alimento(i) && !fav[i]) { fav[i] = 1; r.fav++; } }); setCfg('alim', { fav }); }
   (o.receitas || []).forEach(x => { const id = 'ini_' + x.id; const a = get('receitas', id); if (a && !(o.versao > 1 && a.rascunho && !(a.itens || []).some(i => i.g > 0))) return; grava('receitas', { id, nome: x.nome, itens: x.itens.map(y => Array.isArray(y) ? vazio(y) : montaItem(y)), porcoes: x.porcoes || null, pesoPronto: null, validade: x.validade || 3, modo: x.modo || '', rascunho: !x.completa }, { silencioso: true }); r.receitas++; });
+  (o.supl || []).forEach(x => { const id = 'ini_' + x.id; if (!get('supl', id) && !todos('supl').some(y => semAc(y.nome) === semAc(x.nome))) grava('supl', { marca: '', freq: 'treino', dias: [1, 2, 3, 4, 5], prot100: null, preco: null, embalagem: null, resta: null, ativo: true, ...x, id }); });
   if (o.versao > 1 && o.planos) aplicaDieta(o, r); else if (!todos('planos').length) (o.planos || []).forEach((p, i) => { grava('planos', { id: 'ini_' + p.tipo, tipo: p.tipo, nome: p.nome, ordem: i, rascunho: true, refeicoes: p.refs.map(([nome, hora, itens]) => ({ id: uid(), nome, hora, alts: [], itens: (itens || []).map(ref => ref.startsWith('r_') ? { id: uid(), ref: 'r_ini_' + ref.slice(2), n: (o.receitas.find(x => x.id === ref.slice(2)) || {}).nome, q: 0, u: 'g', g: 0, v: ZERO() } : vazio([ref])) })) }, { silencioso: true }); r.planos++; });
+  (o.receitas || []).forEach(x => recalculaReceita('ini_' + x.id));
   // treino do dia em que o pacote foi feito: só aparece se este navegador não tiver o app de treino
   if (o.treino) { try { importaCopia(JSON.stringify(o.treino)); r.treino = 1; } catch { /* segue sem ele */ } } atualiza(variante().treino.chave);
   aprendeDias(); setCfg('inicio', { ...cfg('inicio'), link: Date.now(), resumo: r, versao: Math.max(o.versao || 1, cfg('inicio').versao || 1) }); return r;

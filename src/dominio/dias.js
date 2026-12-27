@@ -31,7 +31,9 @@ export function dia(d) {
   return { ...base, refs: ordenaRefs([...feitas, ...pend]), plano: p };
 }
 export function mudaDia(d, f) { const a = clone(dia(d)); delete a.virtual; delete a.plano; f(a); a.refs = ordenaRefs(a.refs); return grava('dias', { ...a, id: d }); }
-export function mudaRef(d, id, f) { return mudaDia(d, a => { const r = a.refs.find(x => x.id === id); if (r) { f(r, a); r.upd = Date.now(); } }); }
+// suplemento que faz parte da refeição (sp): marcar a refeição já marca o suplemento, e desfazer desmarca
+function suplDaRef(a, r) { (r.itens || []).filter(i => i.sp).forEach(i => { const s = get('supl', i.sp), ch = i.sp + '_0', feito = ['ok', 'parc', 'subst'].includes(r.st), tem = !!(a.supl || {})[ch]; if (!s || feito === tem) return; a.supl = { ...(a.supl || {}) }; if (feito) a.supl[ch] = Date.now(); else delete a.supl[ch]; if (s.resta != null) grava('supl', { ...s, resta: Math.max(0, (+s.resta || 0) + (feito ? -1 : 1) * (+s.dose || 0)) }); }); }
+export function mudaRef(d, id, f) { return mudaDia(d, a => { const r = a.refs.find(x => x.id === id); if (r) { f(r, a); r.upd = Date.now(); suplDaRef(a, r); } }); }
 
 export function marca(d, id, st, itens) { return mudaRef(d, id, r => { r.st = st; if (itens) r.itens = itens; if (st === 'ok' && !itens && r.plano) r.itens = copiaItens(r.plano); if (st === 'pend' && r.plano) r.itens = copiaItens(r.plano); if (st !== 'pend') r.feita = hhmm(); if (st === 'ok' || st === 'parc' || st === 'subst') registraUso(r.itens); }); }
 export function novaRef(d, nome, hora, itens, extra = {}) { const r = { id: uid(), nome, hora: hora || hhmm(), st: 'ok', itens, upd: Date.now(), ...extra }; mudaDia(d, a => { a.refs.push(r); }); registraUso(itens); return r; }

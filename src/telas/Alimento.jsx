@@ -9,7 +9,7 @@ import { fmt, fmtF, num, arred, plural, medPl } from '../lib/util.js';
 import { lerImagem, leRotulo } from '../dominio/ocr.js';
 import { temCamera, abreLeitor, leCodigoDeFoto, buscaOFF } from '../dominio/codigo.js';
 
-export const qtdTxt = i => i.av ? 'à vontade' : !(i.g > 0) ? 'quantidade a definir' : i.fx ? i.fx : i.u === 'g' || i.u === 'ml' ? `${fmt(i.q, 1)} ${i.u}` : `${fmt(i.q, 2)} ${medPl(i.u, i.q)}${i.u === 'porção' && !i.ref ? '' : /\d+ ?(g|ml)\)?$/.test(i.u) ? '' : ` (${fmt(i.g)} g)`}`;
+export const qtdTxt = i => i.av ? i.fx || 'à vontade' : !(i.g > 0) ? 'quantidade a definir' : i.fx ? i.fx : i.u === 'g' || i.u === 'ml' ? `${fmt(i.q, 1)} ${i.u}` : `${fmt(i.q, 2)} ${medPl(i.u, i.q)}${i.u === 'porção' && !i.ref ? '' : /\d+ ?(g|ml)\)?$/.test(i.u) ? '' : ` (${fmt(i.g)} g)`}`;
 export const fonteTxt = f => f.receita ? 'Receita de vocês' : f.s === 'Rótulo' ? `Rótulo${f.m ? ', ' + f.m : ''}` : f.s === 'Cadastro próprio' ? `Cadastrado aqui${f.m ? ', ' + f.m : ''}` : f.s + (f.m ? ', ' + f.m : '');
 
 /* ---------- quanto comeu ---------- */

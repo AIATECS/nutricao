@@ -47,6 +47,6 @@ export function lote(l, r) {
   const usado = meu + (l.outros || 0), resta = Math.max(0, l.g - usado); return { meu, usado, resta, porcoes: l.gPorcao ? resta / l.gPorcao : null, vence: soma(l.em, l.validade || 3), cem: r ? porCem(r).cem : null };
 }
 export const loteAtivo = id => todos('lotes').filter(l => l.receitaId === id && !l.fim).sort((a, b) => a.em < b.em ? 1 : -1)[0] || null;
-export const incompletos = r => (r.itens || []).filter(i => !(i.g > 0) || (!i.ref && !i.v.k && !i.zero));
+export const incompletos = r => (r.itens || []).filter(i => !i.av && (!(i.g > 0) || (!i.ref && !i.v.k && !i.zero)));
 export const itensSemAlimento = r => (r.itens || []).filter(i => !alimento(i.ref));
 export { totalItem };
