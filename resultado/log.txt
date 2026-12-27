@@ -1,0 +1,178 @@
+Android 16 API 36
+fuso  Sat Dec 26 21:43:46 -03 2026
+ponte Performing Streamed Install
+Success
+semeador Performing Streamed Install
+Success
+OK    dados inventados gravados no Health Connect --------- beginning of main
+12-26 21:43:55.377  2796  2796 I SEMEADOR: ok 91
+navegadores package:com.android.chrome
+Starting: Intent { act=android.intent.action.VIEW dat=https://aiatecs.github.io/... pkg=com.android.chrome }
+Status: ok
+LaunchState: COLD
+Activity: com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity
+TotalTime: 2366
+WaitTime: 2370
+Complete
+OK    site publicado abre no Chrome do Android 
+ok
+Integrações
+App de musculação
+Não encontrei o Meu Treino neste aparelho
+
+A leitura funciona quando os dois apps são abertos no mesmo celular e no mesmo navegador. No computador, importe o backup do app de treino.
+
+Abrir app de treino
+Importar backup
+Relógio e Samsung Health
+Um toque para trazer os dados do relógio
+
+Passos, sono, batimentos, atividades, calorias, peso e gordura corporal.
+
+Sincronizar agora
+Preparar uma vez, em cada celular
+1
+Instalar a ponte
+
+É um aplicativo pequeno que lê o Health Connect. O Android vai pedir para permitir a instalação pelo Chrome. Instale logo: a partir de março de 2027 o Android deve exigir mais passos para aplicativos baixados fora da Play Store.
+
+Baixar 
+botão ok
+[0] arding.OnboardingActivity t11}
+Failed to write while dumping service activity: Broken pipe | Get started with Health Connect / Health Connect stores and syncs your health and fitness data from different apps.
+
+Fitness and wellness data, including exercise sessions, steps, nutrition, sleep and more
+
+Health records, including vaccines, lab results and more / With Health Connect you can / Share data with your apps
+Choose the data each app can read or write to Health Connect / Manage your settings and privacy
+Change app permissions and manage your data at any time / Go back / Get started
+[1] quest.PermissionsActivity t11}
+Failed to write while dumping service activity: Broken pipe | Allow Ponte Nutrição to access your fitness and wellness data? / Choose which fitness and wellness data this app can access. This includes data tracked and stored on this device, learn more / If you give read access, the app can read new data and data from the past 30 days / You can learn how Ponte Nutrição handles your data in their privacy policy / Allow all / Allow “Ponte Nutrição” to read / Active calories burned / Basal metabolic rate / Body fat / Body water mass / Don't allow / Allow
+[2] quest.PermissionsActivity t11}
+Failed to write while dumping service activity: Broken pipe | Allow Ponte Nutrição to access your fitness and wellness data? / Choose which fitness and wellness data this app can access. This includes data tracked and stored on this device, learn more / If you give read access, the app can read new data and data from the past 30 days / You can learn how Ponte Nutrição handles your data in their privacy policy / Allow all / Allow “Ponte Nutrição” to read / Active calories burned / Basal metabolic rate / Body fat / Body water mass / Don't allow / Allow
+[3] nutricao.ponte/.Principal t11}
+Failed to write while dumping service activity: Broken pipe | Allow Ponte Nutrição to access your fitness and wellness data? / Choose which fitness and wellness data this app can access. This includes data tracked and stored on this device, learn more / If you give read access, the app can read new data and data from the past 30 days / You can learn how Ponte Nutrição handles your data in their privacy policy / Allow all / Allow “Ponte Nutrição” to read / Active calories burned / Basal metabolic rate / Body fat / Body water mass / Don't allow / Allow
+levou 25.5 s
+OK    a ponte não quebrou 
+Sábado, 26
+Dia de descanso
+J
+Dia
+Semana
+Mês
+Ano
+S
+21
+T
+22
+Q
+23
+Q
+24
+S
+25
+S
+26
+D
+27
+0
+kcal hoje
+Definir metas
+Proteína
+0 g
+Carbo
+0 g
+Gordura
+0 g
+Fibra
+0 g
+O que você comeu hoje?
+Busca, código de barras, foto do rótulo ou refeição livre
+Água
+0,0
+litros
+Treino
+Descanso
+Conecte o app de treino
+Refeições
+Adicionar
+
+Registre a primeira refeição, ou repita um dia que funcionou.
+
+Registrar refeição
+Para você
+Defina suas metas
+
+Com peso, altura e idade eu calculo uma sugestão. Você revisa e aprova.
+
+Calcular metas
+Movimento
+Passos
+Informar
+Gasto estimado
+1.719 kcal
+Cardio
+Registrar
+Peso
+60,2 kg
+Há 2 dias, com.aiatecs.nutricao.semeador
+Tendência aparece com 4 pesagens
+Sua semana
+Relatório
+Adesão ao plano
+–
+Nada registrado ainda
+Proteína média
+–
+Sem dia completo
+Musculação
+3 de 4
+Cardio
+175 min
+Hoje
+Plano
+Evolução
+Assistente
+OK    1 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 126, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    2 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 138, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    3 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 126, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    4 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 138, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    5 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 126, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    6 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": null, "kcalAtivas": null, "sonoMin": 420, "aguaSaude": 1200}
+OK    7 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": null, "kcalAtivas": null, "sonoMin": 420, "aguaSaude": 1200}
+OK    8 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": null, "kcalAtivas": null, "sonoMin": 420, "aguaSaude": 1200}
+OK    9 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": null, "kcalAtivas": null, "sonoMin": 420, "aguaSaude": 1200}
+OK    1 dias atrás: 2 atividade(s) [{"ini": 1798234200000, "min": 55, "tipo": "musculacao", "titulo": "Musculação", "kcal": 230, "fc": 118, "fcmax": 128, "km": null}, {"ini": 1798237800000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    2 dias atrás: 1 atividade(s) [{"ini": 1798151400000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    3 dias atrás: 2 atividade(s) [{"ini": 1798061400000, "min": 55, "tipo": "musculacao", "titulo": "Musculação", "kcal": 230, "fc": 118, "fcmax": 128, "km": null}, {"ini": 1798065000000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    4 dias atrás: 1 atividade(s) [{"ini": 1797978600000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    5 dias atrás: 2 atividade(s) [{"ini": 1797888600000, "min": 55, "tipo": "musculacao", "titulo": "Musculação", "kcal": 230, "fc": 118, "fcmax": 128, "km": null}, {"ini": 1797892200000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    peso, gordura, massa magra e metabolismo [{"id": "sh_1798107000000", "ts": 1798107000000, "equip": "outro", "equipOutro": "com.aiatecs.nutricao.semeador", "peso": 60.2, "pg": 26, "smm": null, "mg": null, "agua": null, "tmb": 1332, "mlg": 44.5, "visc": null, "fonte": "ponte", "col": "bio", "upd": 1798332297509, "key": "bio|sh_1798107000000"}]
+FALHA o app diz que sincronizou 
+OK    o endereço ficou limpo ['https://aiatecs.github.io/nutricao/juliana/', 'https://aiatecs.github.io/nutricao/juliana/']
+botão ok
+[0] wser.ChromeTabbedActivity t10}
+Failed to write while dumping service activity: Broken pipe | Nutrição Juliana / Sábado, 26 / Dia de descanso / Pesquisar / Calendário / Perfil e ajustes / Período / Dia / Semana / Mês / Ano / Segunda, 21 de dezembro / Terça, 22 de dezembro / Quarta, 23 de dezembro / Quinta, 24 de dezembro / Sexta, 25 de dezembro / Sábado, 26 de dezembro / Domingo, 27 de dezembro / Ver metas / Proteína / 0 g / Carbo / 0 g / Gordura / 0 g / Fibra / 0 g / O que você comeu hoje? Busca, código de barras, foto do rótulo ou refeição livre / Água 0,0 litros / Somar 250 ml de água / Treino Descanso Conecte o app de treino / Refeições / Adicionar / Registre a primeira refeição, ou repita um dia que funcionou. / Registrar refeição / Para você / Defina suas metas / Com peso, altura e idade eu calculo uma sugestão. Você revisa e aprova. / Calcular metas / Movimento / Passos Informar / Gasto estimado 1.719 kcal / Cardio Registrar / Peso / 60,2 kg Há 2 dias, com.aiatecs.nutricao
+levou 8.3 s
+OK    a ponte não quebrou 
+OK    1 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 126, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    2 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 138, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    3 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 126, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    4 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 138, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    5 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": 126, "kcalAtivas": 210, "sonoMin": 420, "aguaSaude": 1200}
+OK    6 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": null, "kcalAtivas": null, "sonoMin": 420, "aguaSaude": 1200}
+OK    7 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": null, "kcalAtivas": null, "sonoMin": 420, "aguaSaude": 1200}
+OK    8 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": null, "kcalAtivas": null, "sonoMin": 420, "aguaSaude": 1200}
+OK    9 dias atrás: passos, distância, repouso e sono {"passos": 5700, "dist": 4.2, "fcRep": 58, "fcMed": null, "kcalAtivas": null, "sonoMin": 420, "aguaSaude": 1200}
+OK    1 dias atrás: 2 atividade(s) [{"ini": 1798234200000, "min": 55, "tipo": "musculacao", "titulo": "Musculação", "kcal": 230, "fc": 118, "fcmax": 128, "km": null}, {"ini": 1798237800000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    2 dias atrás: 1 atividade(s) [{"ini": 1798151400000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    3 dias atrás: 2 atividade(s) [{"ini": 1798061400000, "min": 55, "tipo": "musculacao", "titulo": "Musculação", "kcal": 230, "fc": 118, "fcmax": 128, "km": null}, {"ini": 1798065000000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    4 dias atrás: 1 atividade(s) [{"ini": 1797978600000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    5 dias atrás: 2 atividade(s) [{"ini": 1797888600000, "min": 55, "tipo": "musculacao", "titulo": "Musculação", "kcal": 230, "fc": 118, "fcmax": 128, "km": null}, {"ini": 1797892200000, "min": 35, "tipo": "eliptico", "titulo": "", "kcal": 210, "fc": 138, "fcmax": 148, "km": null}]
+OK    peso, gordura, massa magra e metabolismo [{"id": "sh_1798107000000", "ts": 1798107000000, "equip": "outro", "equipOutro": "com.aiatecs.nutricao.semeador", "peso": 60.2, "pg": 26, "smm": null, "mg": null, "agua": null, "tmb": 1332, "mlg": 44.5, "visc": null, "fonte": "ponte", "col": "bio", "upd": 1798332314894, "key": "bio|sh_1798107000000"}]
+Ponte Nutrição / Este aplicativo lê o Health Connect, onde o Samsung Health guarda os dados do relógio, e entrega tudo ao app de nutrição deste celular.
+
+Ele só lê o que você autorizar e não usa internet.
+
+Para sincronizar, abra o app de nutrição e toque em Sincronizar agora. / Abrir o app de nutrição / Escolher os dados
+FALHAS: ['o app diz que sincronizou']
