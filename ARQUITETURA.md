@@ -30,6 +30,25 @@ IndexedDB, um banco por pessoa: `nutricao-juliana` e `nutricao-rodrigo`. Uma loj
 
 Ao juntar dois aparelhos, o registro mais recente vale, e as refeições do mesmo dia são unidas uma a uma. Apagar deixa uma marca, para o item não voltar.
 
+## 3.1 O plano conta sozinho
+Ninguém precisa marcar refeição. Cada uma entra na conta na hora dela, e a pessoa só avisa o que saiu diferente (`src/dominio/conta.js`).
+
+- A refeição contada pelo plano fica com a marca `auto`. Qualquer mudança da pessoa tira a marca e passa a valer.
+- Hoje acompanha o plano atual; dia que já passou é fechado e não muda quando a dieta muda.
+- O pré-treino entra nos dias de treino da pessoa. Se o app de treino deste aparelho está em uso e o dia passou sem treino, o dia vira descanso e o pré-treino sai.
+- Suplemento ligado à refeição entra junto e dá baixa no estoque.
+- Até 7 dias com o app fechado são contados pelo plano. Mais do que isso, o app pergunta antes.
+- Um dia pode ficar fora da conta (viagem, festa): não entra nas médias.
+- Médias, relatório e PDF dizem quantos dias foram contados pelo plano. A manutenção calculada com alimentação suposta fica com confiança baixa e não entra nas metas.
+- Dá para desligar em Mais e voltar a marcar uma por uma.
+
+## 3.2 Contar pela fala
+"No jantar comi duas fatias de pizza", "não tomei a vitamina", "troquei o arroz por batata" (`src/dominio/fala.js` e `comuns.js`).
+
+- O reconhecimento de voz é o do navegador (Web Speech, no Chrome e no navegador da Samsung), que usa a internet. O app recebe só o texto. Sem ele, a pessoa escreve ou usa o microfone do teclado.
+- Entender o texto é feito no aparelho, por regras, sem IA: refeição, dia, alimento, quantidade, troca, retirada, algo a mais, água, dia sem treino.
+- Nada vale antes de a pessoa conferir e salvar. Quantidade que ela não disse aparece como "confira", e comida que não está no banco entra pelo tamanho.
+
 ## 4. Relógio e Samsung Health
 Página da web não acessa o Samsung Health. O caminho é relógio → Samsung Health → Health Connect (Android 14 ou mais novo) → **ponte** → este app.
 
@@ -51,6 +70,7 @@ Hoje · Plano (dieta, receitas, compras, suplementos) · Registrar · Evolução
 |---|---|---|
 | Relógio | ponte instalada e Health Connect ligado | print, CSV ou à mão |
 | Código de barras novo | Open Food Facts, pela internet | foto do rótulo ou digitar |
+| Falar o que comeu | reconhecimento de voz do navegador, pela internet | escrever ou microfone do teclado |
 | Perguntas livres à IA | chave da API da Anthropic, paga à parte | análise do próprio app, ou levar o resumo para a conversa com a Claude |
 | Aviso com o app fechado | calendário do celular (arquivo .ics) | notificação só com o app aberto |
 
@@ -65,6 +85,7 @@ A TBCA exige licença paga para entrar em aplicativos. O banco usa TACO 4ª edi�
 - Meta alimentar só muda com aprovação da pessoa, e fica no histórico.
 - Nunca sugere jejum para compensar, corte grande ou cardio como punição. Déficit limitado a 20% e nunca abaixo do metabolismo basal.
 - Variação de poucos dias não vira ganho ou perda. Cada aparelho de bioimpedância tem histórico próprio, sem conversão entre eles.
+- O que foi suposto pelo plano nunca aparece como se a pessoa tivesse confirmado.
 - Dia registrado pela metade não entra nas médias. Quando falta dado, a tela diz o que falta.
 
 ## Fontes e licenças

@@ -1,6 +1,6 @@
 // Armazenamento local (IndexedDB). Tudo fica no aparelho.
 // Não usa localStorage para dados: ele é dividido com os apps de treino e tem limite pequeno.
-import { uid } from './util.js';
+import { uid, semAc } from './util.js';
 
 export const COLECOES = ['cfg', 'alimentos', 'receitas', 'lotes', 'planos', 'dias', 'bio', 'medidas', 'fotos', 'cardio', 'saude', 'bem', 'ciclo', 'supl', 'compras', 'chat'];
 const mem = Object.fromEntries(COLECOES.map(c => [c, new Map()]));
@@ -79,7 +79,9 @@ export function mesclaDia(a, b) {
   const nv = a.upd >= b.upd ? a : b, vl = nv === a ? b : a; const r = { ...vl, ...nv };
   const une = (x = [], y = []) => { const m = new Map(); [...x, ...y].forEach(i => { const e = m.get(i.id); if (!e || (i.upd || 0) >= (e.upd || 0)) m.set(i.id, i); }); return [...m.values()]; };
   const fora = new Set([...(a.fora || []), ...(b.fora || [])]);
-  r.refs = une(vl.refs, nv.refs).filter(x => !fora.has(x.id)); r.agua = une(vl.agua, nv.agua).filter(x => !fora.has(x.id));
+  // cada aparelho conta o plano por conta própria, com ids diferentes: a mesma refeição entra uma vez, e vale a que a pessoa informou
+  const rep = new Set(), cruza = (l = [], o = [], velho) => l.forEach(x => { if (!x.auto || o.some(y => y.id === x.id)) return; const y = o.find(z => semAc(z.nome) === semAc(x.nome) && z.st !== 'pend' && !l.some(w => w.id === z.id)); if (y && (!y.auto || velho)) rep.add(x.id); }); cruza(vl.refs, nv.refs, true); cruza(nv.refs, vl.refs, false);
+  r.refs = une(vl.refs, nv.refs).filter(x => !fora.has(x.id) && !rep.has(x.id)); r.agua = une(vl.agua, nv.agua).filter(x => !fora.has(x.id));
   if (fora.size) r.fora = [...fora];
   r.supl = { ...(vl.supl || {}), ...(nv.supl || {}) };
   return r;

@@ -15,7 +15,7 @@ export const custoGProt = s => s.preco && s.embalagem && s.prot100 ? s.preco / (
 export function termina(s) { const d = doseDia(s); return s.resta > 0 && d ? soma(hoje(), Math.floor(s.resta / d)) : null; }
 export function deHoje(d, tipo) { return todos('supl').filter(s => s.ativo !== false && (s.freq === 'treino' ? tipo === 'treino' : s.freq === 'semana' ? (s.dias || []).includes(diaSem(d)) : true)); }
 export function toma(d, s, i, feito) {
-  const ch = s.id + '_' + i; mudaDia(d, a => { a.supl = { ...(a.supl || {}) }; if (feito) a.supl[ch] = Date.now(); else delete a.supl[ch]; });
+  const ch = s.id + '_' + i; mudaDia(d, a => { a.supl = { ...(a.supl || {}) }; a.suplNao = { ...(a.suplNao || {}) }; if (feito) { a.supl[ch] = Date.now(); delete a.suplNao[ch]; } else { delete a.supl[ch]; a.suplNao[ch] = true; } });
   if (s.resta != null) muda('supl', s.id, x => { x.resta = Math.max(0, num(x.resta) + (feito ? -1 : 1) * num(x.dose)); });
 }
 export const tomado = (d, s, i) => !!((get('dias', d) || {}).supl || {})[s.id + '_' + i];

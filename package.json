@@ -5,7 +5,7 @@
  "type": "module",
  "scripts": {
   "build": "node build.mjs",
-  "test": "node --test test/dominio.test.mjs test/ponte.test.mjs"
+  "test": "node --test test/dominio.test.mjs test/conta.test.mjs test/ponte.test.mjs"
  },
  "dependencies": {
   "@fontsource-variable/mona-sans": "^6.0.0",

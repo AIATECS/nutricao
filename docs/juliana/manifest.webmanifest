@@ -39,6 +39,17 @@
  ],
  "shortcuts": [
   {
+   "name": "Falar o que mudou",
+   "short_name": "Falar",
+   "url": "./?ir=falar",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
    "name": "Registrar refeição",
    "short_name": "Refeição",
    "url": "./?ir=registrar",
