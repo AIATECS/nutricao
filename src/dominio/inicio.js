@@ -48,15 +48,20 @@ const intocado = p => !!p.rascunho && !(p.refeicoes || []).some(m => (m.itens ||
 const montaRef = m => ({ nome: m.n, hora: m.h, itens: m.i.map(montaItem), alts: (m.a || []).map(a => ({ id: uid(), nome: a.n, itens: a.i.map(montaItem) })) });
 const marcaI = l => (l || []).map(i => [i.ref, i.n, i.q || 0, i.u, i.fx || 0, i.av ? 1 : 0]);
 const marcaRef = m => JSON.stringify([m.nome, m.hora, marcaI(m.itens), (m.alts || []).map(a => marcaI(a.itens))]);
-// atualização de uma dieta que já está no aparelho: refeição em que a pessoa não mexeu recebe a versão nova; a que ela mudou fica como está, só completa o que estava sem quantidade
-const idI = i => i.ref || semAc(i.n);
+// Atualização de uma dieta que já está no aparelho. Compara três versões de cada refeição: como chegou da última vez (base), como está aqui e como vem agora.
+// O que a pessoa não mexeu acompanha a versão nova; o que ela mudou, criou ou apagou continua do jeito dela.
+const idI = i => i.ref || semAc(i.n), chI = i => JSON.stringify([i.ref, i.n, i.q || 0, i.u, i.fx || 0, i.av ? 1 : 0]);
+const leMarca = s => { const [nome, hora, itens, alts] = JSON.parse(s); return { nome, hora, itens: itens.map(([ref, n, q, u, fx, av]) => ({ ref, n, q, u, fx, av })), alts }; };
+function juntaRef(m, base, novo) {
+  const bi = new Map(base.itens.map(i => [idI(i), i])), ni = new Map(novo.itens.map((i, k) => [idI(i), { ...i, k }])), out = [];
+  (m.itens || []).forEach(i => { const id = idI(i), b = bi.get(id), n = ni.get(id); if (b && chI(i) === chI(b)) { if (n) out.push({ ...n, id: i.id }); } else if (n && n.g > 0 && semQtd(i)) out.push({ ...n, id: i.id }); else out.push({ ...i, k: n ? n.k : 99 }); });
+  const tem = new Set(out.map(idI)); ni.forEach((n, id) => { if (!tem.has(id) && !bi.has(id)) out.push(n); }); out.sort((a, b) => a.k - b.k);
+  return { ...m, nome: m.nome === base.nome ? novo.nome : m.nome, hora: m.hora === base.hora ? novo.hora : m.hora, itens: out.map(({ k, ...i }) => i), alts: JSON.stringify((m.alts || []).map(a => marcaI(a.itens))) === JSON.stringify(base.alts) ? novo.alts : m.alts, pk: marcaRef(novo) };
+}
 function juntaDieta(at, p, ants, r) {
-  const novas = p.refs.map(m => ({ k: semAc(m.n), de: m.de ? semAc(m.de) : null, novo: montaRef(m) })), velhas = new Map();
-  ants.forEach(ant => ant && ant.refs.forEach(m => { const k = semAc(m.n), x = velhas.get(k) || { sigs: new Set(), ids: new Set() }, w = montaRef(m); x.sigs.add(marcaRef(w)); w.itens.forEach(i => x.ids.add(idI(i))); velhas.set(k, x); })); const usadas = new Set(), out = [];
-  (at.refeicoes || []).forEach(m => { const k = semAc(m.nome), n = novas.find(x => x.k === k || x.de === k), v = velhas.get(k), sig = marcaRef(m), igual = m.pk ? sig === m.pk : !!v && v.sigs.has(sig);
-    if (!n) { if (!(igual && v)) out.push(m); return; } usadas.add(n); if (igual) return out.push({ ...n.novo, id: m.id, pk: marcaRef(n.novo) });
-    // ela mexeu: completa o que estava sem quantidade e acrescenta só o que é novidade nesta versão
-    r.mantidas = (r.mantidas || 0) + 1; const itens = (m.itens || []).map(i => { const x = semQtd(i) && n.novo.itens.find(y => idI(y) === idI(i) && y.g > 0); return x ? { ...x, id: i.id } : i; }), tem = new Set(itens.map(idI)); out.push({ ...m, itens: [...itens, ...n.novo.itens.filter(i => !tem.has(idI(i)) && !(v && v.ids.has(idI(i))))] }); });
+  const novas = p.refs.map(m => ({ k: semAc(m.n), de: m.de ? semAc(m.de) : null, novo: montaRef(m) })), velhas = new Map(); ants.forEach(ant => ant && ant.refs.forEach(m => { const k = semAc(m.n); if (!velhas.has(k)) velhas.set(k, marcaRef(montaRef(m))); })); const usadas = new Set(), out = [];
+  (at.refeicoes || []).forEach(m => { const k = semAc(m.nome), n = novas.find(x => x.k === k || x.de === k), b = m.pk || velhas.get(k);
+    if (n && b) { usadas.add(n); const x = juntaRef(m, leMarca(b), n.novo); if (marcaRef(x) !== x.pk) r.mantidas = (r.mantidas || 0) + 1; out.push(x); } else if (n) { usadas.add(n); out.push(m); } else if (!(b && marcaRef(m) === b)) out.push(m); });
   novas.filter(n => !usadas.has(n) && !velhas.has(n.k) && !velhas.has(n.de)).forEach(n => out.push({ ...n.novo, id: uid(), pk: marcaRef(n.novo) })); out.sort((a, b) => a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0); grava('planos', { ...at, refeicoes: out }); r.planos++;
 }
 function aplicaDieta(o, r) {
@@ -72,7 +77,7 @@ export function aplicaInicio(o) {
   (o.bio || []).forEach(b => { const id = 'ini_' + b.ts; if (get('bio', id)) return; grava('bio', { id, fonte: 'inicio', ...b }, { silencioso: true }); r.bio++; });
   if (o.fav) { const a = cfg('alim', { fav: {} }); const fav = { ...a.fav }; o.fav.forEach(i => { if (alimento(i) && !fav[i]) { fav[i] = 1; r.fav++; } }); setCfg('alim', { fav }); }
   (o.receitas || []).forEach(x => { const id = 'ini_' + x.id; const a = get('receitas', id); if (a && !(o.versao > 1 && a.rascunho && !(a.itens || []).some(i => i.g > 0))) return; grava('receitas', { id, nome: x.nome, itens: x.itens.map(y => Array.isArray(y) ? vazio(y) : montaItem(y)), porcoes: x.porcoes || null, pesoPronto: null, validade: x.validade || 3, modo: x.modo || '', rascunho: !x.completa }, { silencioso: true }); r.receitas++; });
-  (o.supl || []).forEach(x => { const id = 'ini_' + x.id; if (!get('supl', id) && !todos('supl').some(y => semAc(y.nome) === semAc(x.nome))) grava('supl', { marca: '', freq: 'treino', dias: [1, 2, 3, 4, 5], prot100: null, preco: null, embalagem: null, resta: null, ativo: true, ...x, id }); });
+  (o.semSupl || []).forEach(x => { const s = get('supl', 'ini_' + x); if (s && !s.marca && s.preco == null && s.resta == null) apaga('supl', 'ini_' + x); }); (o.supl || []).forEach(x => { const id = 'ini_' + x.id; if (!get('supl', id) && !todos('supl').some(y => semAc(y.nome) === semAc(x.nome))) grava('supl', { marca: '', freq: 'treino', dias: [1, 2, 3, 4, 5], prot100: null, preco: null, embalagem: null, resta: null, ativo: true, ...x, id }); });
   if (o.versao > 1 && o.planos) aplicaDieta(o, r); else if (!todos('planos').length) (o.planos || []).forEach((p, i) => { grava('planos', { id: 'ini_' + p.tipo, tipo: p.tipo, nome: p.nome, ordem: i, rascunho: true, refeicoes: p.refs.map(([nome, hora, itens]) => ({ id: uid(), nome, hora, alts: [], itens: (itens || []).map(ref => ref.startsWith('r_') ? { id: uid(), ref: 'r_ini_' + ref.slice(2), n: (o.receitas.find(x => x.id === ref.slice(2)) || {}).nome, q: 0, u: 'g', g: 0, v: ZERO() } : vazio([ref])) })) }, { silencioso: true }); r.planos++; });
   (o.receitas || []).forEach(x => recalculaReceita('ini_' + x.id));
   // treino do dia em que o pacote foi feito: só aparece se este navegador não tiver o app de treino
